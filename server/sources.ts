@@ -1,5 +1,5 @@
-import { actAsPlugin, listPublicEntries, type DataSource } from '@shadestack/plugin-sdk/server'
-import { toPublishedForm, type FormData } from '../shared/schema.ts'
+import { actAsPlugin, listPublicEntries, notFound, type DataSource, type ServiceContext } from '@shadestack/plugin-sdk/server'
+import { toPublishedForm, type FormData, type PublishedFormAnswer } from '../shared/schema.ts'
 import { FORMS } from './submit.ts'
 
 /*
@@ -59,4 +59,17 @@ export const formsSource: DataSource = {
       }
     })
   }
+}
+
+/**
+ * One published form by its key, in `language` (else the site's default), as any frontend draws it: the lead site
+ * starter, or a site written by hand. NOT_FOUND for a key no published form has. Public content: read as the plugin.
+ */
+export async function publishedFormByKey(ctx: ServiceContext, key: string, language?: string): Promise<PublishedFormAnswer> {
+  const result = await listPublicEntries(actAsPlugin(ctx), FORMS, { perPage: 100, ...(language ? { locale: language } : {}) })
+  const entry = result.items.find(item => (item.data as FormData).key === key)
+  if (!entry) throw notFound({ key: 'forms.errors.notFound' }, 'Form not found')
+  const data = entry.data as FormData
+  const form = toPublishedForm(entry.id, data)
+  return { id: form.id, key: data.key ?? key, title: form.title, fields: form.fields, submitLabel: form.submitLabel, successMessage: form.successMessage, consent: form.consent }
 }

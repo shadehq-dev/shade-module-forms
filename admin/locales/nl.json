@@ -63,6 +63,10 @@
       "invalidPhone": "Geen geldig telefoonnummer",
       "invalidNumber": "Geen geldig getal",
       "invalidDate": "Geen geldige datum"
+    },
+    "settings": {
+      "aiAnswers": "AI-hulpmiddelen laten lezen wat bezoekers sturen",
+      "aiAnswersHelp": "Uit: een AI-assistent die met SHADE verbonden is, ziet welke formulieren zijn verstuurd, wanneer en welke velden zijn ingevuld, nooit de antwoorden. Aan: hij leest ook de antwoorden, en dat zijn persoonsgegevens van bezoekers (namen, adressen, berichten). Elke keer staat in het auditlog, en uitzetten stopt het meteen."
     }
   }
 }

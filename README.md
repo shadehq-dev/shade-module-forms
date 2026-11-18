@@ -37,7 +37,9 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
   by key, the honeypot `website`, `elapsedMs`, the consent text and the page's language), `Answer` (`{ key, kind,
   role, label, value, choice }`: one value shape per kind), `SubmissionReceived` (the event's data, without labels),
   `Submission` and the inbox's inputs.
-- `shared/actions.ts`: `forms.submissions.read` and `forms.submissions.delete` (editors have both; the AI neither).
+- `shared/actions.ts`: `forms.submissions.read` and `forms.submissions.delete` (editors have both; the AI neither),
+  and the AI's own `forms.ai.read` and `forms.ai.triage` (granted to `ai`).
+- `shared/settings.ts`: the setting `aiAnswers` (off by default): whether the AI's tools may read the answers.
 - `server/forms.sql.ts`: `forms_submissions` (answers as jsonb, the published version, the page's language, the
   contact through the field with purpose `email`, the page when it has an address, the IP as a keyed hash, the
   consent, read) and `forms_contracts` (a JSON Schema of the answers per published version, with each field's key,
@@ -55,12 +57,18 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `server/inbox.ts`: `listSubmissions`, `listSubmissionForms` (deleted forms with submissions too), `markSubmission`,
   `countUnread`, `deleteSubmission`, `deleteSubmissions`, `exportSubmissions` (CSV by key, formula-safe through
   `csvCell`, audited `forms.submissions.export`).
-- `server/routes.ts`: `POST /submit` (public, at `/api/v1/user/forms/submit`), the inbox's routes at
-  `/api/plugins/forms/*`; the CSV route is `personal`: a signed-in session only, never a token.
-- `server/sources.ts`: the data source `forms.forms` (published forms with their fields, or one by `form`).
+- `server/routes.ts`: `POST /submit` (public, at `/api/v1/user/forms/submit`) and `GET /published/:key` (public, a
+  published form by its key in `?language=`, as a frontend draws it: SHADE's lead site starter; cached a minute; never
+  where submissions are emailed), the inbox's routes at `/api/plugins/forms/*`; the CSV route is `personal`: a
+  signed-in session only, never a token.
+- `server/sources.ts`: the data source `forms.forms` (published forms with their fields, or one by `form`) and
+  `publishedFormByKey` (the public route's).
 - `server/starters.ts`: the Form starter for the website editor, with a pick (SHADE decision 0053 point 4): added
   once per form, its `form` property the chosen form in `forms.forms`; its fields drawn from the source, each control
   named by its key with its purpose as `autocomplete`; sent with `callRoute` and `form: true`.
+- `server/mcp.ts`: the AI's tools (E3b), read and triage only: `forms_list`, `forms_submissions`, `forms_submission`
+  (which form, when, read or not, which fields were filled in; the answers only while `aiAnswers` is on, each such read
+  audited as `forms.ai.answers`, the setting read at every call) and `forms_mark_read`.
 - `admin/SubmissionsPage.vue` (the inbox, `/plugins/forms/submissions`), `admin/UnreadWidget.vue` (the dashboard
   widget), `admin/locales/`.
 
@@ -79,6 +87,8 @@ answers, per form in the admin waits until after SHADE 0.1.0.
   and publish checks, finding and erasing a person's submissions.
 - `test/server/inbox.test.ts` (Postgres): listing, read and unread, deleted forms, the CSV, permissions, retention.
 - `test/server/starters.test.ts`: the Form starter is a component the editor takes, sent by key.
+- `test/server/mcp.test.ts`: the AI's tools: no answers by default, the answers after an admin's opt-in with each read
+  audited, hidden again after opting out, marking read.
 - `e2e/forms.spec.ts`: the inbox, the CSV from a session only, keys that follow labels until published.
 - `e2e/site/form.spec.ts`: a visitor sends the contact form from a page built with the Form starter.
 

@@ -5,12 +5,20 @@
  */
 export const FORMS_ACTIONS = {
   'forms.submissions.read': [],
-  'forms.submissions.delete': []
+  'forms.submissions.delete': [],
+  /**
+   * The AI's tools (E3b): reading which form, when, read or not and which fields were filled in (the answers only while
+   * an admin allows them in the plugin's settings, `aiAnswers`), and marking submissions read (triage).
+   */
+  'forms.ai.read': [],
+  'forms.ai.triage': []
 } as const
 
 declare module '@shadestack/plugin-sdk/shared' {
   interface ActionRegistry {
     'forms.submissions.read': true
     'forms.submissions.delete': true
+    'forms.ai.read': true
+    'forms.ai.triage': true
   }
 }
