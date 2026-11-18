@@ -1,0 +1,91 @@
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/brand/shade-logo-white.svg"><img src=".github/brand/shade-logo-ink.svg" alt="SHADE" height="40"></picture>
+
+# Forms
+
+A SHADE plugin (`forms`): editors build forms, a page shows one, and what visitors send is kept in an inbox in the
+admin and emailed to the form's addresses. Every submission is the event `forms.submission.received`, its answers by
+field key and purpose, for any plugin that acts on it. Forms were part of SHADE's core until SHADE decision 0049 point 3
+moved them here. It uses SHADE only through `@shadestack/plugin-sdk`, and works with SHADE `^0.1.0`.
+
+## Working on it
+In the SHADE workspace (`shade-workspace`, with this repository at `plugins/forms`), SHADE's `.env` lists it:
+
+```
+SHADE_DEV_PLUGINS=../plugins/forms
+```
+
+`pnpm dev` in the workspace then loads it as if it were installed. Switch it on under *Plugins* in the admin.
+
+```
+pnpm test        # its tests, its texts in both languages included (the service tests need SHADE's test Postgres)
+pnpm typecheck
+pnpm collections # the form collection's tables, after changing shared/collections.ts; then pnpm db:generate
+pnpm db:generate # a migration after changing server/forms.sql.ts
+pnpm test:e2e    # its admin in a browser: SHADE's test instance with this plugin installed as a package
+pnpm test:site   # its Form starter on SHADE's built site, with the website plugin (content from e2e/site-seed.ts)
+```
+
+The browser tests need SHADE built first, Postgres and Redis, as for the other official plugins.
+
+## What is where
+
+- `shared/collections.ts`: the `forms-forms` collection, the forms editors build. Every field has a `key` and every
+  choice too, following their label until the form is published, then staying (SHADE's slug field with `from`); a
+  field may have a purpose (`role`, HTML's `autocomplete` names); the form has a `key` of its own. Its tables are
+  generated (`server/collections.generated.sql.ts`).
+- `shared/schema.ts`: the field kinds and purposes, `toPublishedForm`, `SubmitInput` (the form's id, its fields' values
+  by key, the honeypot `website`, `elapsedMs`, the consent text and the page's language), `Answer` (`{ key, kind,
+  role, label, value, choice }`: one value shape per kind), `SubmissionReceived` (the event's data, without labels),
+  `Submission` and the inbox's inputs.
+- `shared/actions.ts`: `forms.submissions.read` and `forms.submissions.delete` (editors have both; the AI neither).
+- `server/forms.sql.ts`: `forms_submissions` (answers as jsonb, the published version, the page's language, the
+  contact through the field with purpose `email`, the page when it has an address, the IP as a keyed hash, the
+  consent, read) and `forms_contracts` (a JSON Schema of the answers per published version, with each field's key,
+  kind and choice keys).
+- `server/submit.ts`: `submitForm` (public): only a published form and its fields by key, each value checked against
+  its kind (messages in the page's language, `locales/`); `isSpam` and `SPAM_CHECK_RATE_LIMIT`; the consent text
+  must be the form's in one of its languages; `findOrAddContact` for the `email` answer (unconfirmed); stores, audits
+  `forms.submit` and emits `forms.submission.received` in one transaction; emails the form's addresses after the answer.
+- `server/contract.ts`: `answersSchema` and `contractOf` (Zod's `toJSONSchema`), `keepContract` (on the publish event
+  and at the first submission of a version), `checkFormSave` (keys unique and not `form`, `website`, `consent` or
+  `language`; one field per purpose; choices for a choice) and `checkFormPublish` (a published form's key stays; a
+  key keeps its kind).
+- `server/notify.ts`: the notification email (`emailTemplates.submission`, editable on SHADE's Messages screen),
+  `notifyAddresses`, `answerText`.
+- `server/inbox.ts`: `listSubmissions`, `listSubmissionForms` (deleted forms with submissions too), `markSubmission`,
+  `countUnread`, `deleteSubmission`, `deleteSubmissions`, `exportSubmissions` (CSV by key, formula-safe through
+  `csvCell`, audited `forms.submissions.export`).
+- `server/routes.ts`: `POST /submit` (public, at `/api/v1/user/forms/submit`), the inbox's routes at
+  `/api/plugins/forms/*`; the CSV route is `personal`: a signed-in session only, never a token.
+- `server/sources.ts`: the data source `forms.forms` (published forms with their fields, or one by `form`).
+- `server/starters.ts`: the Form starter for the website editor, with a pick (SHADE decision 0053 point 4): added
+  once per form, its `form` property the chosen form in `forms.forms`; its fields drawn from the source, each control
+  named by its key with its purpose as `autocomplete`; sent with `callRoute` and `form: true`.
+- `admin/SubmissionsPage.vue` (the inbox, `/plugins/forms/submissions`), `admin/UnreadWidget.vue` (the dashboard
+  widget), `admin/locales/`.
+
+## The submission contract
+
+One event for every form, `forms.submission.received`: `{ id, form: { id, key, version }, language, answers: [{ key,
+kind, role, value }], consent }`. A subscriber hears it in its manifest's `on` and filters on `form.key`; the JSON
+Schema of `form.version`'s answers is in `forms_contracts`. Connecting a form to a plugin, or to a webhook with its
+answers, per form in the admin waits until after SHADE 0.1.0.
+
+## Tests
+
+- `test/plugin.test.ts`: the loader's checks, the CSV route `personal`, its texts in English and Dutch.
+- `test/server/submit.test.ts` (Postgres): answers by key in their kinds' shapes, the unconfirmed contact, the event,
+  the contract and its JSON Schema, the notification email, refusals in the page's language, spam and drafts, the save
+  and publish checks, finding and erasing a person's submissions.
+- `test/server/inbox.test.ts` (Postgres): listing, read and unread, deleted forms, the CSV, permissions, retention.
+- `test/server/starters.test.ts`: the Form starter is a component the editor takes, sent by key.
+- `e2e/forms.spec.ts`: the inbox, the CSV from a session only, keys that follow labels until published.
+- `e2e/site/form.spec.ts`: a visitor sends the contact form from a page built with the Form starter.
+
+## Releasing it
+```
+pnpm package                                     # dist/forms-<version>.shade-plugin.json
+pnpm exec shade-plugin sign dist/forms-<version>.shade-plugin.json --name <key name> --key <private key file>
+```
+
+See *Writing a plugin* in the SHADE docs, and *Forms* for what it does.

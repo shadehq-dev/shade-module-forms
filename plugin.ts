@@ -1,0 +1,126 @@
+import { inArray, lt } from 'drizzle-orm'
+import { contactEmail, definePlugin } from '@shadestack/plugin-sdk/server'
+import { FORMS_ACTIONS } from './shared/actions.ts'
+import { forms } from './shared/collections.ts'
+import { SubmissionReceived, type FormData } from './shared/schema.ts'
+import { collectionTables } from './server/collections.generated.sql.ts'
+import { checkFormPublish, checkFormSave, keepContract } from './server/contract.ts'
+import { formsContracts, formsSubmissions } from './server/forms.sql.ts'
+import { EMAIL_TEMPLATES } from './server/notify.ts'
+import { routes } from './server/routes.ts'
+import { formsSource } from './server/sources.ts'
+import { STARTERS } from './server/starters.ts'
+import { FORMS } from './server/submit.ts'
+
+export * from './shared/schema.ts'
+export { forms } from './shared/collections.ts'
+
+/**
+ * Forms: editors build forms, a page shows one, and what visitors send is kept in an inbox in the admin and emailed to
+ * the form's addresses (SHADE decision 0049 point 3: forms are a plugin, no longer part of core). Every submission is
+ * the event `forms.submission.received`, with its answers by field key and purpose, for any plugin that acts on it.
+ */
+export default definePlugin({
+  name: 'forms',
+  version: '0.1.0',
+  shade: '^0.1.0',
+  description: 'Forms editors build, sent from the site, kept in an inbox in the admin.',
+  // What the plugin's own actor reads (decision 0008): its forms, to check what visitors send and show them on pages.
+  uses: [`collections.${FORMS}.read`],
+
+  // What it may do (SHADE decision 0008): its public route (the site's forms) and admin routes, notifications by email,
+  // the submissions' personal data, its dashboard widget, and hearing its forms published (subscribe). Its submissions
+  // refer to contacts, which the consent screen lists under users; optional, as visitors send forms without an account.
+  capabilities: { http: {}, email: {}, personalData: {}, users: { need: 'optional' }, adminPlaces: {}, subscribe: {} },
+
+  // One event for every form (SHADE decision 0053 point 2): a subscriber filters on `form.key`. Not sent out as a
+  // webhook yet: which forms' answers may leave is chosen per form, after 0.1.0.
+  emits: {
+    'submission.received': { description: 'A visitor sent a form: its answers by field key and purpose', data: SubmissionReceived, personal: true }
+  },
+
+  collections: [forms],
+  saveChecks: { [FORMS]: checkFormSave },
+  publishChecks: { [FORMS]: checkFormPublish },
+  dataSources: [formsSource],
+
+  db: {
+    tables: { formsSubmissions, formsContracts },
+    // Its form collection's tables (`pnpm collections`), in its own migrations too.
+    collectionTables,
+    migrationsFolder: 'migrations'
+  },
+
+  // The email to a form's addresses, which admins may edit on SHADE's Messages screen (decision 0010 point 32).
+  emailTemplates: EMAIL_TEMPLATES,
+
+  server: { routes },
+
+  // A version's contract is kept when it goes live, so what was published is what publishing compares with next.
+  on: {
+    'entries.entry.published': async (ctx, event) => {
+      if (event.data.collection !== FORMS || !event.data.versionId || !event.data.entry) return
+      await keepContract(ctx.db, event.subject.id, event.data.versionId, event.data.entry.data as FormData)
+    }
+  },
+
+  // The Form starter it gives the website editor (SHADE decision 0053 point 4): picked per form, only while the website
+  // plugin is installed and on; a site on another frontend posts to the same route.
+  contributes: { website: { starters: STARTERS } },
+
+  admin: {
+    locales: 'admin/locales',
+    pages: [
+      { path: '/plugins/forms/submissions', name: 'forms-submissions', file: 'admin/SubmissionsPage.vue' }
+    ],
+    sidebar: [
+      { label: 'forms.sidebar', icon: 'i-lucide-inbox', to: '/plugins/forms/submissions', requires: 'forms.submissions.read', badge: '/unread-count' }
+    ],
+    widgets: [
+      { id: 'unread', label: 'forms.widgets.unread', description: 'forms.widgets.unreadDescription', file: 'admin/UnreadWidget.vue', requires: 'forms.submissions.read', size: 'small', sizes: ['small'] }
+    ]
+  },
+
+  // The inbox's actions: editors read and delete what visitors sent, as they did in core; the AI never does.
+  permissions: {
+    actions: FORMS_ACTIONS,
+    grants: { editor: ['forms.submissions.read', 'forms.submissions.delete'] }
+  },
+
+  // A year by default, 30 days at least (decision 0018).
+  retention: [
+    {
+      key: 'submissions',
+      label: 'forms.retention.submissions',
+      defaultDays: 365,
+      minDays: 30,
+      purge: async (db, before) => (await db.delete(formsSubmissions).where(lt(formsSubmissions.createdAt, before)).returning({ id: formsSubmissions.id })).length
+    }
+  ],
+
+  // What a person can ask to see or have deleted (decision 0018), by their contacts (SHADE decision 0053 point 6): the
+  // submissions linked to them through the field with purpose `email`.
+  personalData: [
+    {
+      key: 'submissions',
+      label: 'forms.privacy.submissions',
+      tables: [formsSubmissions],
+      find: async (ctx, _email, _accountIds, contactIds) => contactIds.length
+        ? (await ctx.db.select({ row: formsSubmissions, email: contactEmail(formsSubmissions.contactId) }).from(formsSubmissions).where(inArray(formsSubmissions.contactId, [...contactIds])))
+            .map(({ row, email }) => ({
+              form: row.formId,
+              email,
+              answers: row.answers.map(answer => ({ label: answer.label, value: answer.value })),
+              language: row.language,
+              page: row.pageId,
+              consent: row.consent,
+              createdAt: row.createdAt.toISOString(),
+              ipHash: row.ipHash
+            }))
+        : [],
+      erase: async (ctx, _email, _accountIds, contactIds) => contactIds.length
+        ? (await ctx.db.delete(formsSubmissions).where(inArray(formsSubmissions.contactId, [...contactIds])).returning({ id: formsSubmissions.id })).length
+        : 0
+    }
+  ]
+})

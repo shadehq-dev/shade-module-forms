@@ -1,0 +1,202 @@
+import { fileURLToPath } from 'node:url'
+import { eq } from 'drizzle-orm'
+import * as z from 'zod'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { contactEmail, createEntry, getEntry, publishEntry, saveEntry, type ServiceContext } from '@shadestack/plugin-sdk/server'
+import { erasePersonalData, findPersonalData, refreshPluginSwitch, runQueuedJobs, setPluginEnabled, tables, testInstance, updateEmailSettings, type EmailDriver, type TestInstance } from '@shadestack/plugin-sdk/testing'
+import forms from '../../plugin.ts'
+import { formsForms } from '../../server/collections.generated.sql.ts'
+import { formsContracts, formsSubmissions } from '../../server/forms.sql.ts'
+import { submitForm } from '../../server/submit.ts'
+
+const pluginsDir = fileURLToPath(new URL('../../..', import.meta.url))
+
+/** A contact form: a name, an address with purpose `email`, a choice, a number, a checkbox, and consent. */
+const CONTACT = {
+  title: 'Contact',
+  key: 'contact',
+  fields: [
+    { label: 'Naam', kind: 'text', key: 'naam', role: 'name', required: true },
+    { label: 'E-mail', kind: 'email', key: 'e-mail', role: 'email', required: true },
+    { label: 'Fiets', kind: 'radio', key: 'fiets', required: true, choices: [{ label: 'E-bike', key: 'e-bike' }, { label: 'Stadsfiets', key: 'stadsfiets' }] },
+    { label: 'Aantal', kind: 'number', key: 'aantal', required: false },
+    { label: 'Terugbellen', kind: 'checkbox', key: 'terugbellen', required: false }
+  ],
+  submitLabel: 'Verstuur',
+  successMessage: 'Dank je',
+  consent: 'Ik ga akkoord met de privacyverklaring.',
+  notify: 'winkel@voorbeeld.test'
+}
+
+/** What a visitor sends: the controls by key, how long the form was open, the consent text and the page's language. */
+const sent = (form: string, values: Record<string, string | boolean> = {}) => ({
+  form,
+  'naam': 'Ann de Vries',
+  'e-mail': 'Ann@Example.org',
+  'fiets': 'e-bike',
+  'aantal': '2,5',
+  'terugbellen': true,
+  'website': '',
+  'elapsedMs': 9000,
+  'consent': CONTACT.consent,
+  'language': 'nl',
+  ...values
+})
+
+describe('sending a form', () => {
+  let test: TestInstance
+  let mail: Parameters<EmailDriver['send']>[0][]
+
+  beforeAll(async () => {
+    test = await testInstance([forms], {
+      pluginsDir,
+      site: { siteName: 'Fietsenmaker Zuid' },
+      context: () => ({ mail: { send: async (message) => {
+        mail.push(message)
+      } } })
+    })
+  })
+  afterAll(() => test.close())
+  beforeEach(async () => {
+    mail = []
+    await test.db.delete(formsSubmissions)
+    await test.db.delete(formsContracts)
+    await test.db.delete(formsForms)
+    await test.db.delete(tables.events)
+    await test.db.delete(tables.contacts)
+    await test.db.delete(tables.plugins)
+    await refreshPluginSwitch(test.db)
+    await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
+    await setPluginEnabled(admin(), 'forms', { enabled: true })
+  })
+
+  const admin = (): ServiceContext => test.ctx('admin')
+  const visitor = (): ServiceContext => test.ctx(null)
+
+  /** A published contact form, with `data` over the default. */
+  async function published(data: Record<string, unknown> = {}) {
+    const entry = await createEntry(admin(), 'forms-forms', { data: { ...CONTACT, ...data } })
+    return publishEntry(admin(), 'forms-forms', entry.id, {})
+  }
+
+  it('keeps the answers by key in one shape per kind, linked to an unconfirmed contact, and emits one event', async () => {
+    const form = await published()
+    expect(await submitForm(visitor(), sent(form.id), { ip: '203.0.113.9' })).toEqual({ ok: true })
+    const [row] = await test.db.select({ row: formsSubmissions, email: contactEmail(formsSubmissions.contactId) }).from(formsSubmissions)
+    expect(row!.row.answers).toEqual([
+      { key: 'naam', kind: 'text', role: 'name', label: 'Naam', value: 'Ann de Vries', choice: null },
+      { key: 'e-mail', kind: 'email', role: 'email', label: 'E-mail', value: 'Ann@Example.org', choice: null },
+      { key: 'fiets', kind: 'radio', role: null, label: 'Fiets', value: 'e-bike', choice: 'E-bike' },
+      { key: 'aantal', kind: 'number', role: null, label: 'Aantal', value: 2.5, choice: null },
+      { key: 'terugbellen', kind: 'checkbox', role: null, label: 'Terugbellen', value: true, choice: null }
+    ])
+    expect(row!.row).toMatchObject({ formId: form.id, versionId: form.meta.publishedVersionId, language: 'nl', consent: { text: CONTACT.consent } })
+    // The IP only as a keyed hash; the contact by its normalised address, not confirmed by a form.
+    expect(row!.row.ipHash).toMatch(/^[0-9a-f]{16,}$/)
+    expect(row!.email).toBe('ann@example.org')
+    const [contact] = await test.db.select().from(tables.contacts)
+    expect(contact!.confirmedAt).toBeNull()
+
+    const events = (await test.db.select().from(tables.events)).filter(event => event.source === 'forms')
+    expect(events.map(event => event.name)).toEqual(['forms.submission.received'])
+    // Answers without their labels, by key: a subscriber filters on the form's key and checks its version's contract.
+    expect(events[0]!.data).toEqual({
+      id: row!.row.id,
+      form: { id: form.id, key: 'contact', version: form.meta.publishedVersionId },
+      language: 'nl',
+      answers: [
+        { key: 'naam', kind: 'text', role: 'name', value: 'Ann de Vries' },
+        { key: 'e-mail', kind: 'email', role: 'email', value: 'Ann@Example.org' },
+        { key: 'fiets', kind: 'radio', role: null, value: 'e-bike' },
+        { key: 'aantal', kind: 'number', role: null, value: 2.5 },
+        { key: 'terugbellen', kind: 'checkbox', role: null, value: true }
+      ],
+      consent: row!.row.consent
+    })
+  })
+
+  it('stores a JSON Schema per published version, which the answers it took pass', async () => {
+    const form = await published()
+    await submitForm(visitor(), sent(form.id), { ip: null })
+    const [contract] = await test.db.select().from(formsContracts).where(eq(formsContracts.formId, form.id))
+    expect(contract).toMatchObject({ versionId: form.meta.publishedVersionId, key: 'contact', fields: [{ key: 'naam', kind: 'text' }, { key: 'e-mail', kind: 'email' }, { key: 'fiets', kind: 'radio', choices: ['e-bike', 'stadsfiets'] }, { key: 'aantal', kind: 'number' }, { key: 'terugbellen', kind: 'checkbox' }] })
+    const [event] = (await test.db.select().from(tables.events)).filter(row => row.source === 'forms')
+    const schema = z.fromJSONSchema(contract!.schema)
+    expect(schema.safeParse((event!.data as { answers: unknown }).answers).success).toBe(true)
+    // Another value shape, or a choice the form doesn't have, doesn't pass.
+    expect(schema.safeParse([{ key: 'fiets', kind: 'radio', role: null, value: 'bakfiets' }]).success).toBe(false)
+  })
+
+  it('emails the form\'s addresses the answers, a choice by its label, with the sender as the reply-to', async () => {
+    const form = await published()
+    await submitForm(visitor(), sent(form.id), { ip: null })
+    await expect.poll(() => mail.length).toBe(1)
+    expect(mail[0]).toMatchObject({ to: ['winkel@voorbeeld.test'], replyTo: 'Ann@Example.org', subject: 'Contact via Fietsenmaker Zuid' })
+    expect(mail[0]!.text).toContain('Fiets:\nE-bike')
+    expect(mail[0]!.text).toContain('Terugbellen:\nJa')
+  })
+
+  it('refuses what the form doesn\'t take, every field at once, in the page\'s language', async () => {
+    const form = await published()
+    await expect(submitForm(visitor(), sent(form.id, { 'naam': '', 'e-mail': 'geen adres', 'fiets': 'bakfiets', 'aantal': 'veel', 'language': 'en' }), { ip: null })).rejects.toMatchObject({
+      code: 'VALIDATION',
+      issues: [
+        { path: 'values.naam', message: 'Required' },
+        { path: 'values.e-mail', message: 'Not a valid email address' },
+        { path: 'values.fiets', message: 'Not a valid choice' },
+        { path: 'values.aantal', message: 'Not a valid number' }
+      ]
+    })
+    // Consent asked for: its text, in one of the form's languages.
+    await expect(submitForm(visitor(), sent(form.id, { consent: 'Iets anders' }), { ip: null })).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'consent' }] })
+    expect(await test.db.select().from(formsSubmissions)).toEqual([])
+  })
+
+  it('drops spam quietly and takes only published forms', async () => {
+    const form = await published()
+    expect(await submitForm(visitor(), sent(form.id, { website: 'https://spam.example' }), { ip: null })).toEqual({ ok: true })
+    expect(await submitForm(visitor(), { ...sent(form.id), elapsedMs: 500 }, { ip: null })).toEqual({ ok: true })
+    expect(await test.db.select().from(formsSubmissions)).toEqual([])
+    const draft = await createEntry(admin(), 'forms-forms', { data: { ...CONTACT, key: 'concept' } })
+    await expect(submitForm(visitor(), sent(draft.id), { ip: null })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(submitForm(visitor(), sent('00000000-0000-4000-8000-000000000000'), { ip: null })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+
+  it('keeps keys unique, out of what every form sends, and one field per purpose (save check)', async () => {
+    const twice = { ...CONTACT, fields: [CONTACT.fields[0], { ...CONTACT.fields[1], key: 'naam' }] }
+    await expect(createEntry(admin(), 'forms-forms', { data: twice })).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'data.fields.1.key', message: 'Another field has this key' }] })
+    await expect(createEntry(admin(), 'forms-forms', { data: { ...CONTACT, fields: [{ ...CONTACT.fields[0], key: 'website' }] } })).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'data.fields.0.key' }] })
+    // The page names each control by its key: never one the form or the page already has (DOM clobbering).
+    for (const key of ['action', 'submit']) {
+      await expect(createEntry(admin(), 'forms-forms', { data: { ...CONTACT, fields: [{ ...CONTACT.fields[0], key }] } })).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'data.fields.0.key', message: 'This key is a name the page or the form already uses: choose another (such as action-field)' }] })
+    }
+    await expect(createEntry(admin(), 'forms-forms', { data: { ...CONTACT, fields: [CONTACT.fields[1], { ...CONTACT.fields[0], role: 'email' }] } })).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'data.fields.1.role' }] })
+    await expect(createEntry(admin(), 'forms-forms', { data: { ...CONTACT, fields: [{ label: 'Fiets', kind: 'select', key: 'fiets', choices: [{ label: 'A', key: 'a' }, { label: 'B', key: 'a' }] }] } })).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'data.fields.0.choices.1.key' }] })
+  })
+
+  it('keeps a published form\'s key, and a field\'s key to its kind (publish check)', async () => {
+    const form = await published()
+    // The contract is kept when the version goes live (the publish event, heard as a queued subscription), as well as
+    // when it is first sent to.
+    await runQueuedJobs(admin())
+    expect(await test.db.select().from(formsContracts)).toHaveLength(1)
+    const changed = async (data: Record<string, unknown>) => saveEntry(admin(), 'forms-forms', form.id, { data: { ...CONTACT, ...data }, baseVersionId: (await getEntry(admin(), 'forms-forms', form.id)).meta.latestVersionId })
+    const kind = await changed({ fields: [{ ...CONTACT.fields[0], kind: 'textarea' }, ...CONTACT.fields.slice(1)] })
+    await expect(publishEntry(admin(), 'forms-forms', form.id, { versionId: kind.meta.latestVersionId! } as never)).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'data.fields.0.key' }] })
+    const key = await changed({ key: 'contact-2' })
+    await expect(publishEntry(admin(), 'forms-forms', form.id, { versionId: key.meta.latestVersionId! } as never)).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'data.key' }] })
+    // A renamed label, a new field and a removed one are fine.
+    const fine = await changed({ fields: [{ ...CONTACT.fields[0], label: 'Je naam' }, CONTACT.fields[1], { label: 'Vraag', kind: 'textarea', key: 'vraag' }] })
+    await expect(publishEntry(admin(), 'forms-forms', form.id, { versionId: fine.meta.latestVersionId! } as never)).resolves.toBeTruthy()
+  })
+
+  it('finds and erases a person\'s submissions through their contact', async () => {
+    const form = await published()
+    await submitForm(visitor(), sent(form.id), { ip: null })
+    await submitForm(visitor(), sent(form.id, { 'e-mail': 'bob@example.org' }), { ip: null })
+    const found = await findPersonalData(admin(), { email: 'ann@example.org' })
+    expect(found.kinds.find(kind => kind.key === 'forms.submissions')?.records).toEqual([expect.objectContaining({ email: 'ann@example.org', form: form.id })])
+    await erasePersonalData(admin(), { email: 'ann@example.org' })
+    expect((await test.db.select({ email: contactEmail(formsSubmissions.contactId) }).from(formsSubmissions)).map(row => row.email)).toEqual(['bob@example.org'])
+  })
+})
