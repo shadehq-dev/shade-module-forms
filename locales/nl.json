@@ -1,0 +1,53 @@
+{
+  "starters": {
+    "form": {
+      "label": "Formulier",
+      "description": "Een formulier van de plugin Formulieren: de velden zoals gepubliceerd, verstuurd naar de inbox. Eén keer per formulier toe te voegen.",
+      "pick": "Welk formulier?",
+      "choose": "Kies…",
+      "website": "Website",
+      "props": {
+        "headline": "Kop",
+        "intro": "Inleiding",
+        "form": "Formulier"
+      },
+      "outcomes": {
+        "sending": "Bezig met versturen…",
+        "refused": "Het versturen is niet gelukt. Controleer de velden en probeer het opnieuw.",
+        "busy": "Je hebt net al een paar keer verstuurd. Probeer het over een paar minuten opnieuw.",
+        "failed": "Het versturen is niet gelukt. Probeer het later opnieuw."
+      },
+      "defaults": {
+        "headline": "Stuur ons een bericht",
+        "intro": "We antwoorden binnen twee werkdagen."
+      }
+    }
+  },
+  "errors": {
+    "invalid": "Controleer de velden en probeer het opnieuw.",
+    "required": "Verplicht",
+    "invalidChoice": "Geen geldige keuze",
+    "tooLong": "Te lang",
+    "invalidEmail": "Geen geldig e-mailadres",
+    "invalidPhone": "Geen geldig telefoonnummer",
+    "invalidNumber": "Geen geldig getal",
+    "invalidDate": "Geen geldige datum"
+  },
+  "answers": {
+    "yes": "Ja",
+    "no": "Nee"
+  },
+  "emails": {
+    "submission": {
+      "title": "Nieuwe formulierinzending",
+      "description": "Verstuurd naar de adressen die een formulier op de hoogte houdt.",
+      "subject": "{form} via {siteName}",
+      "body": "Een nieuwe inzending van \"{form}\":\n\n{answers}\n\n—\nJe vindt hem ook onder Formulierinzendingen in je SHADE-beheer.",
+      "samples": {
+        "form": "Contact",
+        "siteName": "Voorbeeld",
+        "answers": "Naam:\nAnn de Vries\n\nBericht:\nKunt u mij terugbellen?"
+      }
+    }
+  }
+}

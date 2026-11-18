@@ -1,0 +1,62 @@
+import { actAsPlugin, listPublicEntries, type DataSource } from '@shadestack/plugin-sdk/server'
+import { toPublishedForm, type FormData } from '../shared/schema.ts'
+import { FORMS } from './submit.ts'
+
+/*
+ * The published forms as a data source (SHADE decision 0005): what the Form starter shows, in the page's language, and
+ * what any other frontend binds the same way (SHADE decision 0053 point 4: a plugin that offers a pick offers its data
+ * source too). With `form` set, only that form; without it, every published form, by title (the starter's pick).
+ */
+
+export const FORMS_SOURCE = 'forms.forms'
+
+export const formsSource: DataSource = {
+  name: FORMS_SOURCE,
+  label: 'Forms',
+  description: 'Published forms, with their fields, to show and send on a page.',
+  parameters: [
+    { kind: 'relation', name: 'form', label: 'Form', to: FORMS }
+  ],
+  item: [
+    { kind: 'text', name: 'title', label: 'Name' },
+    {
+      kind: 'repeater',
+      name: 'fields',
+      label: 'Fields',
+      fields: [
+        { kind: 'text', name: 'key', label: 'Key' },
+        { kind: 'text', name: 'label', label: 'Label' },
+        { kind: 'text', name: 'kind', label: 'Type' },
+        { kind: 'text', name: 'autocomplete', label: 'Purpose' },
+        { kind: 'toggle', name: 'required', label: 'Required' },
+        { kind: 'text', name: 'help', label: 'Help text' },
+        { kind: 'repeater', name: 'choices', label: 'Choices', fields: [{ kind: 'text', name: 'key', label: 'Key' }, { kind: 'text', name: 'label', label: 'Label' }] }
+      ]
+    },
+    { kind: 'text', name: 'submitLabel', label: 'Button label' },
+    { kind: 'text', name: 'successMessage', label: 'Message after sending' },
+    { kind: 'text', name: 'consent', label: 'Consent checkbox' }
+  ],
+  resolve: async (ctx, parameters, { locale }) => {
+    // Published forms are public content: read as the plugin itself, whoever renders the site.
+    const reader = actAsPlugin(ctx)
+    const only = typeof parameters.form === 'string' && parameters.form ? parameters.form : null
+    const result = await listPublicEntries(reader, FORMS, { sort: 'title', perPage: 100, ...(locale ? { locale } : {}) })
+    return result.items.filter(entry => !only || entry.id === only.toLowerCase()).map((entry) => {
+      const form = toPublishedForm(entry.id, entry.data as FormData)
+      return {
+        id: entry.id,
+        data: {
+          title: form.title,
+          // `autocomplete`: the field's purpose, or `off` for none (HTML's own word).
+          fields: form.fields.map(field => ({ key: field.key, label: field.label, kind: field.kind, autocomplete: field.role ?? 'off', required: field.required, help: field.help, choices: field.choices })),
+          submitLabel: form.submitLabel,
+          successMessage: form.successMessage,
+          consent: form.consent ?? ''
+        },
+        media: entry.media,
+        links: entry.links
+      }
+    })
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "starters": {
+    "form": {
+      "label": "Form",
+      "description": "A form of the Forms plugin: its fields as published, sent to the inbox. Added once per form.",
+      "pick": "Which form?",
+      "choose": "Choose…",
+      "website": "Website",
+      "props": {
+        "headline": "Headline",
+        "intro": "Introduction",
+        "form": "Form"
+      },
+      "outcomes": {
+        "sending": "Sending…",
+        "refused": "Sending did not work. Check the fields and try again.",
+        "busy": "You just sent this a few times. Please try again in a few minutes.",
+        "failed": "Sending did not work. Please try again later."
+      },
+      "defaults": {
+        "headline": "Send us a message",
+        "intro": "We answer within two working days."
+      }
+    }
+  },
+  "errors": {
+    "invalid": "Check the fields and try again.",
+    "required": "Required",
+    "invalidChoice": "Not a valid choice",
+    "tooLong": "Too long",
+    "invalidEmail": "Not a valid email address",
+    "invalidPhone": "Not a valid phone number",
+    "invalidNumber": "Not a valid number",
+    "invalidDate": "Not a valid date"
+  },
+  "answers": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "emails": {
+    "submission": {
+      "title": "New form submission",
+      "description": "Sent to the addresses a form notifies.",
+      "subject": "{form} via {siteName}",
+      "body": "A new submission of \"{form}\":\n\n{answers}\n\n—\nIt is also under Form submissions in your SHADE admin.",
+      "samples": {
+        "form": "Contact",
+        "siteName": "Voorbeeld",
+        "answers": "Name:\nAnn de Vries\n\nMessage:\nCould you call me back?"
+      }
+    }
+  }
+}

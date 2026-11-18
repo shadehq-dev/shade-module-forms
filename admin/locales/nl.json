@@ -1,0 +1,68 @@
+{
+  "forms": {
+    "sidebar": "Formulierinzendingen",
+    "widgets": {
+      "unread": "Nieuwe inzendingen",
+      "unreadDescription": "Formulierinzendingen die nog niemand opende.",
+      "unreadCount": "nieuwe inzending | nieuwe inzendingen",
+      "unreadEmpty": "Geen nieuwe inzendingen.",
+      "unreadOpen": "Open de inbox"
+    },
+    "retention": {
+      "submissions": "Formulierinzendingen"
+    },
+    "privacy": {
+      "submissions": "Formulierinzendingen"
+    },
+    "submissions": {
+      "title": "Formulierinzendingen",
+      "form": "Formulier",
+      "chooseForm": "Kies een formulier",
+      "untitled": "Formulier zonder naam",
+      "sent": "Verstuurd",
+      "download": "CSV downloaden",
+      "empty": "Nog niets verstuurd via dit formulier.",
+      "noForms": "Nog geen formulieren. Maak er een onder Formulieren en zet het met het startcomponent Formulier op een pagina.",
+      "delete": {
+        "label": "Deze inzending verwijderen",
+        "title": "Deze inzending verwijderen?",
+        "description": "Ze wordt definitief verwijderd, bijvoorbeeld als iemand vraagt om zijn gegevens te wissen.",
+        "confirm": "Verwijderen",
+        "done": "Inzending verwijderd",
+        "failed": "De inzending kon niet worden verwijderd"
+      },
+      "consent": "Toestemming",
+      "status": "Status",
+      "new": "Nieuw",
+      "unreadOnly": "Alleen nieuwe",
+      "markRead": "Markeren als gelezen",
+      "markUnread": "Markeren als ongelezen",
+      "markFailed": "De status kon niet worden gewijzigd",
+      "reply": "Beantwoorden per e-mail",
+      "deletedForm": "Verwijderd formulier ({count} inzendingen)",
+      "submission": "Inzending",
+      "sentFrom": "Verstuurd vanaf",
+      "deleteAll": {
+        "label": "Alles verwijderen",
+        "title": "Alle {count} inzendingen van dit formulier verwijderen?",
+        "description": "Ze worden definitief verwijderd. Download ze eerst als je ze nodig hebt.",
+        "confirm": "Alles verwijderen",
+        "done": "Inzendingen verwijderd"
+      },
+      "yes": "Ja",
+      "no": "Nee"
+    },
+    "errors": {
+      "notFound": "Formulier niet gevonden",
+      "submissionNotFound": "Inzending niet gevonden",
+      "invalid": "Controleer de velden en probeer het opnieuw.",
+      "required": "Verplicht",
+      "invalidChoice": "Geen geldige keuze",
+      "tooLong": "Te lang",
+      "invalidEmail": "Geen geldig e-mailadres",
+      "invalidPhone": "Geen geldig telefoonnummer",
+      "invalidNumber": "Geen geldig getal",
+      "invalidDate": "Geen geldige datum"
+    }
+  }
+}

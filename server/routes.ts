@@ -1,0 +1,73 @@
+import * as z from 'zod'
+import { parseInput, SPAM_CHECK_RATE_LIMIT, type PluginRoute } from '@shadestack/plugin-sdk/server'
+import { MarkInput, SubmissionQuery, SubmitInput } from '../shared/schema.ts'
+import { countUnread, deleteSubmission, deleteSubmissions, exportSubmissions, listSubmissionForms, listSubmissions, markSubmission } from './inbox.ts'
+import { submitForm } from './submit.ts'
+
+/**
+ * Thin: parse, call the service, return. The public route is served at /api/v1/user/forms/submit (the site's forms),
+ * the rest at /api/plugins/forms/* (the admin's inbox). The CSV is a bulk export of visitors' answers: `personal`, so
+ * only a signed-in team member takes it, never a token (SHADE decision 0006 point 12).
+ */
+export const routes: PluginRoute[] = [
+  {
+    method: 'POST',
+    path: '/submit',
+    auth: 'public',
+    rateLimit: SPAM_CHECK_RATE_LIMIT,
+    doc: { summary: 'Sends a form: its answers by field key', body: SubmitInput },
+    answer: z.object({ ok: z.literal(true) }),
+    handler: (ctx, request) => submitForm(ctx, parseInput(SubmitInput, request.body), { ip: request.ip })
+  },
+  {
+    method: 'GET',
+    path: '/forms',
+    doc: { summary: 'The forms with their number of submissions and of new ones, and deleted forms that still have submissions' },
+    handler: ctx => listSubmissionForms(ctx)
+  },
+  {
+    method: 'GET',
+    path: '/unread-count',
+    doc: { summary: 'Submissions not opened yet, over every form' },
+    handler: ctx => countUnread(ctx)
+  },
+  {
+    method: 'GET',
+    path: '/forms/:id/submissions',
+    doc: { summary: 'A form\'s submissions, newest first', query: SubmissionQuery },
+    handler: (ctx, request) => listSubmissions(ctx, request.params.id ?? '', request.query)
+  },
+  {
+    method: 'GET',
+    path: '/forms/:id/submissions.csv',
+    personal: true,
+    doc: { summary: 'A form\'s submissions as CSV (a signed-in session only)' },
+    handler: async (ctx, request) => new Response(await exportSubmissions(ctx, request.params.id ?? ''), {
+      headers: {
+        'content-type': 'text/csv; charset=utf-8',
+        'content-disposition': `attachment; filename="submissions-${(request.params.id ?? '').slice(0, 8)}.csv"`
+      }
+    })
+  },
+  {
+    method: 'PUT',
+    path: '/forms/:id/submissions/:submission/read',
+    doc: { summary: 'Marks a submission read or unread', body: MarkInput },
+    handler: (ctx, request) => markSubmission(ctx, request.params.id ?? '', request.params.submission ?? '', parseInput(MarkInput, request.body))
+  },
+  {
+    method: 'DELETE',
+    path: '/forms/:id/submissions/:submission',
+    doc: { summary: 'Deletes one submission' },
+    handler: async (ctx, request) => {
+      await deleteSubmission(ctx, request.params.id ?? '', request.params.submission ?? '')
+      return { ok: true }
+    }
+  },
+  {
+    method: 'DELETE',
+    path: '/forms/:id/submissions',
+    doc: { summary: 'Deletes every submission of a form' },
+    handler: (ctx, request) => deleteSubmissions(ctx, request.params.id ?? '')
+  }
+]

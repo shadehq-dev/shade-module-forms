@@ -1,0 +1,47 @@
+{
+  "name": "shade-plugin-forms",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://docs.shadehq.dev",
+  "bugs": {
+    "url": "https://github.com/shadehq-dev/shade-plugin-forms/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shadehq-dev/shade-plugin-forms.git"
+  },
+  "description": "Forms: a SHADE plugin (forms editors build, sent from the site, kept in an inbox in the admin).",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node node_modules/@shadestack/e2e/run.ts test --config e2e/playwright.config.ts",
+    "test:site": "node node_modules/@shadestack/e2e/run.ts test --config e2e/site.config.ts",
+    "package": "shade-plugin build --out dist",
+    "collections": "shade-plugin collections",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@shadestack/plugin-sdk": "workspace:^",
+    "drizzle-orm": "^0.45.3",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@shadestack/plugin-website": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@shadestack/plugin-website": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@shadestack/e2e": "workspace:*",
+    "@shadestack/plugin-website": "workspace:*",
+    "@types/node": "^26.6.6",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}
