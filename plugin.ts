@@ -2,6 +2,7 @@ import { inArray, lt } from 'drizzle-orm'
 import { contactEmail, definePlugin } from '@shadestack/plugin-sdk/server'
 import { FORMS_ACTIONS } from './shared/actions.ts'
 import { forms } from './shared/collections.ts'
+import { SETTINGS_FIELDS } from './shared/settings.ts'
 import { SubmissionReceived, type FormData } from './shared/schema.ts'
 import { collectionTables } from './server/collections.generated.sql.ts'
 import { checkFormPublish, checkFormSave, keepContract } from './server/contract.ts'
@@ -9,6 +10,7 @@ import { formsContracts, formsSubmissions } from './server/forms.sql.ts'
 import { EMAIL_TEMPLATES } from './server/notify.ts'
 import { routes } from './server/routes.ts'
 import { formsSource } from './server/sources.ts'
+import { formsTools } from './server/mcp.ts'
 import { STARTERS } from './server/starters.ts'
 import { FORMS } from './server/submit.ts'
 
@@ -38,6 +40,9 @@ export default definePlugin({
   emits: {
     'submission.received': { description: 'A visitor sent a form: its answers by field key and purpose', data: SubmissionReceived, personal: true }
   },
+
+  // Whether the AI's tools may read what visitors sent: off by default (Dimitri, 18 November 2026).
+  settings: { fields: SETTINGS_FIELDS },
 
   collections: [forms],
   saveChecks: { [FORMS]: checkFormSave },
@@ -81,10 +86,14 @@ export default definePlugin({
     ]
   },
 
-  // The inbox's actions: editors read and delete what visitors sent, as they did in core; the AI never does.
+  // Tools for an AI assistant (E3b): read and triage only, the answers only while an admin allows them (`aiAnswers`).
+  mcp: { tools: formsTools },
+
+  // The inbox's actions: editors read and delete what visitors sent, as they did in core; the AI never holds them, only
+  // its triage action, which shows no answers unless the setting allows them.
   permissions: {
     actions: FORMS_ACTIONS,
-    grants: { editor: ['forms.submissions.read', 'forms.submissions.delete'] }
+    grants: { editor: ['forms.submissions.read', 'forms.submissions.delete'], ai: ['forms.ai.read', 'forms.ai.triage'] }
   },
 
   // A year by default, 30 days at least (decision 0018).

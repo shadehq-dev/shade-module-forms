@@ -72,5 +72,5 @@ export const forms = defineCollection({
   ],
   admin: { group: 'Content', icon: 'i-lucide-clipboard-list', listColumns: ['title', 'status', 'updatedAt'], defaultSort: '-updatedAt' },
   // Where submissions go is not the site's business.
-  publicApi: { fields: ['title', 'fields', 'submitLabel', 'successMessage', 'consent'] }
+  publicApi: { fields: ['title', 'key', 'fields', 'submitLabel', 'successMessage', 'consent'] }
 })

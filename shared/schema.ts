@@ -186,5 +186,28 @@ export interface SubmissionForm {
   unread: number
 }
 
+/**
+ * A published form as any frontend draws it (`GET /published/:key`): its fields by key with their purpose, the button,
+ * the message after sending and the consent text, in the language asked for. Never where submissions are emailed.
+ */
+export const PublishedFormAnswer = z.object({
+  id: z.uuid(),
+  key: z.string(),
+  title: z.string(),
+  fields: z.array(z.object({
+    key: z.string(),
+    label: z.string(),
+    kind: FieldKind,
+    role: FieldRole.nullable(),
+    required: z.boolean(),
+    help: z.string(),
+    choices: z.array(z.object({ key: z.string(), label: z.string() }))
+  })),
+  submitLabel: z.string(),
+  successMessage: z.string(),
+  consent: z.string().nullable()
+})
+export type PublishedFormAnswer = z.infer<typeof PublishedFormAnswer>
+
 /** Marks a submission read or unread. */
 export const MarkInput = z.object({ read: z.boolean() })

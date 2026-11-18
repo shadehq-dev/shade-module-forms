@@ -1,11 +1,13 @@
 import * as z from 'zod'
 import { parseInput, SPAM_CHECK_RATE_LIMIT, type PluginRoute } from '@shadestack/plugin-sdk/server'
-import { MarkInput, SubmissionQuery, SubmitInput } from '../shared/schema.ts'
+import { MarkInput, PublishedFormAnswer, SubmissionQuery, SubmitInput } from '../shared/schema.ts'
 import { countUnread, deleteSubmission, deleteSubmissions, exportSubmissions, listSubmissionForms, listSubmissions, markSubmission } from './inbox.ts'
+import { publishedFormByKey } from './sources.ts'
 import { submitForm } from './submit.ts'
 
 /**
- * Thin: parse, call the service, return. The public route is served at /api/v1/user/forms/submit (the site's forms),
+ * Thin: parse, call the service, return. The public routes are served at /api/v1/user/forms/* (the site's forms: one
+ * by its key, and sending one),
  * the rest at /api/plugins/forms/* (the admin's inbox). The CSV is a bulk export of visitors' answers: `personal`, so
  * only a signed-in team member takes it, never a token (SHADE decision 0006 point 12).
  */
@@ -18,6 +20,18 @@ export const routes: PluginRoute[] = [
     doc: { summary: 'Sends a form: its answers by field key', body: SubmitInput },
     answer: z.object({ ok: z.literal(true) }),
     handler: (ctx, request) => submitForm(ctx, parseInput(SubmitInput, request.body), { ip: request.ip })
+  },
+  {
+    // A published form by key, for a frontend that draws it itself (the lead site starter): public content, cached a
+    // minute; `language` picks the translation.
+    method: 'GET',
+    path: '/published/:key',
+    auth: 'public',
+    rateLimit: { limit: 300, windowMs: 60_000, key: 'ip' },
+    cache: { maxAgeSeconds: 60 },
+    doc: { summary: 'A published form by its key, with its fields, as a frontend draws it', query: z.object({ language: z.string().optional() }) },
+    answer: PublishedFormAnswer,
+    handler: (ctx, request) => publishedFormByKey(ctx, request.params.key ?? '', typeof request.query.language === 'string' && /^[a-zA-Z]{2,3}([-_][a-zA-Z0-9]{2,8})*$/.test(request.query.language) ? request.query.language : undefined)
   },
   {
     method: 'GET',

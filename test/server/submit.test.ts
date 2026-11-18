@@ -7,6 +7,7 @@ import { erasePersonalData, findPersonalData, refreshPluginSwitch, runQueuedJobs
 import forms from '../../plugin.ts'
 import { formsForms } from '../../server/collections.generated.sql.ts'
 import { formsContracts, formsSubmissions } from '../../server/forms.sql.ts'
+import { publishedFormByKey } from '../../server/sources.ts'
 import { submitForm } from '../../server/submit.ts'
 
 const pluginsDir = fileURLToPath(new URL('../../..', import.meta.url))
@@ -188,6 +189,18 @@ describe('sending a form', () => {
     // A renamed label, a new field and a removed one are fine.
     const fine = await changed({ fields: [{ ...CONTACT.fields[0], label: 'Je naam' }, CONTACT.fields[1], { label: 'Vraag', kind: 'textarea', key: 'vraag' }] })
     await expect(publishEntry(admin(), 'forms-forms', form.id, { versionId: fine.meta.latestVersionId! } as never)).resolves.toBeTruthy()
+  })
+
+  it('gives a published form by its key, as a frontend draws it, never where it is emailed', async () => {
+    const form = await published()
+    const found = await publishedFormByKey(visitor(), 'contact')
+    expect(found).toMatchObject({ id: form.id, key: 'contact', title: 'Contact', submitLabel: 'Verstuur', consent: CONTACT.consent })
+    expect(found.fields.map(field => [field.key, field.kind, field.role])).toEqual([['naam', 'text', 'name'], ['e-mail', 'email', 'email'], ['fiets', 'radio', null], ['aantal', 'number', null], ['terugbellen', 'checkbox', null]])
+    expect(JSON.stringify(found)).not.toContain('winkel@voorbeeld.test')
+    await expect(publishedFormByKey(visitor(), 'onbekend')).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    // A draft has no published version to show.
+    await createEntry(admin(), 'forms-forms', { data: { ...CONTACT, key: 'concept' } })
+    await expect(publishedFormByKey(visitor(), 'concept')).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
 
   it('finds and erases a person\'s submissions through their contact', async () => {

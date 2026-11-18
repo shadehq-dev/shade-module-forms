@@ -63,6 +63,10 @@
       "invalidPhone": "Not a valid phone number",
       "invalidNumber": "Not a valid number",
       "invalidDate": "Not a valid date"
+    },
+    "settings": {
+      "aiAnswers": "Let AI tools read what visitors send",
+      "aiAnswersHelp": "Off: an AI assistant connected to SHADE sees which forms were sent, when, and which fields were filled in, never the answers. On: it also reads the answers, which are visitors' personal data (names, addresses, messages). Each read is in the audit log, and switching this off stops it at once."
     }
   }
 }
