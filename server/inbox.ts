@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gt, isNull, or, sql } from 'drizzle-orm'
 import {
   actAsPlugin,
   assertCan,
@@ -46,7 +46,9 @@ const toSubmission = (row: Row, pageTitles: ReadonlyMap<string, string> = new Ma
   pageId: row.pageId,
   pageTitle: row.pageId ? pageTitles.get(row.pageId) ?? null : null,
   consent: row.consent ?? null,
-  read: row.read,
+  read: row.readAt !== null,
+  readAt: row.readAt?.toISOString() ?? null,
+  notifiedAt: row.notifiedAt?.toISOString() ?? null,
   createdAt: row.createdAt.toISOString()
 })
 
@@ -65,7 +67,7 @@ export async function listSubmissions(ctx: ServiceContext, formId: string, query
   assertCan(ctx.actor, READ)
   const parsed = parseInput(SubmissionQuery, query)
   const form = idOf(formId, 'form')
-  const where = parsed.unreadOnly ? and(eq(formsSubmissions.formId, form), eq(formsSubmissions.read, false)) : eq(formsSubmissions.formId, form)
+  const where = parsed.unreadOnly ? and(eq(formsSubmissions.formId, form), isNull(formsSubmissions.readAt)) : eq(formsSubmissions.formId, form)
   const [rows, [total]] = await Promise.all([
     ctx.db.select().from(formsSubmissions).where(where).orderBy(desc(formsSubmissions.createdAt), desc(formsSubmissions.id)).limit(parsed.perPage).offset((parsed.page - 1) * parsed.perPage),
     ctx.db.select({ value: count() }).from(formsSubmissions).where(where)
@@ -94,7 +96,7 @@ export async function listSubmissionForms(ctx: ServiceContext): Promise<Submissi
     ctx.db.select({
       formId: formsSubmissions.formId,
       total: count(),
-      unread: sql<number>`count(*) filter (where not ${formsSubmissions.read})`.mapWith(Number)
+      unread: sql<number>`count(*) filter (where ${formsSubmissions.readAt} is null)`.mapWith(Number)
     }).from(formsSubmissions).groupBy(formsSubmissions.formId)
   ])
   const byForm = new Map(counts.map(row => [row.formId, row]))
@@ -110,7 +112,7 @@ export async function listSubmissionForms(ctx: ServiceContext): Promise<Submissi
 export async function markSubmission(ctx: ServiceContext, formId: string, id: string, input: z.input<typeof MarkInput>): Promise<Submission> {
   assertCan(ctx.actor, READ)
   const { read } = parseInput(MarkInput, input)
-  const [row] = await ctx.db.update(formsSubmissions).set({ read }).where(and(eq(formsSubmissions.id, idOf(id, 'submission')), eq(formsSubmissions.formId, idOf(formId, 'form')))).returning()
+  const [row] = await ctx.db.update(formsSubmissions).set({ readAt: read ? new Date() : null }).where(and(eq(formsSubmissions.id, idOf(id, 'submission')), eq(formsSubmissions.formId, idOf(formId, 'form')))).returning()
   if (!row) throw notFound({ key: 'forms.errors.submissionNotFound' }, 'Submission not found')
   return toSubmission(row)
 }
@@ -118,7 +120,7 @@ export async function markSubmission(ctx: ServiceContext, formId: string, id: st
 /** Submissions not opened yet, over every form: the sidebar's badge and the dashboard widget. Permission: reading forms. */
 export async function countUnread(ctx: ServiceContext): Promise<{ count: number }> {
   assertCan(ctx.actor, READ)
-  const [row] = await ctx.db.select({ value: count() }).from(formsSubmissions).where(eq(formsSubmissions.read, false))
+  const [row] = await ctx.db.select({ value: count() }).from(formsSubmissions).where(isNull(formsSubmissions.readAt))
   return { count: row?.value ?? 0 }
 }
 
