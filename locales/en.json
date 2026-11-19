@@ -49,5 +49,13 @@
         "answers": "Name:\nAnn de Vries\n\nMessage:\nCould you call me back?"
       }
     }
+  },
+  "channels": {
+    "submission": {
+      "title": "A form was sent: {form}",
+      "form": "Form",
+      "sent": "Sent",
+      "open": "Open in the inbox"
+    }
   }
 }

@@ -49,5 +49,13 @@
         "answers": "Naam:\nAnn de Vries\n\nBericht:\nKunt u mij terugbellen?"
       }
     }
+  },
+  "channels": {
+    "submission": {
+      "title": "Een formulier is verstuurd: {form}",
+      "form": "Formulier",
+      "sent": "Verstuurd",
+      "open": "Openen in de inbox"
+    }
   }
 }

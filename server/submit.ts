@@ -22,6 +22,7 @@ import { SubmitInput, toPublishedForm, type Answer, type FormData, type Publishe
 import { keepContract } from './contract.ts'
 import { formsSubmissions } from './forms.sql.ts'
 import { notifyAddresses, sendNotification } from './notify.ts'
+import { tellChannels } from './channel.ts'
 
 /** A problem with one value, as VALIDATION carries it. */
 type ValidationIssue = NonNullable<Parameters<typeof validation>[2]>[number]
@@ -156,6 +157,8 @@ export async function submitForm(ctx: ServiceContext, input: unknown, meta: { ip
       answers: answers.map(({ key, kind, role, value }) => ({ key, kind, role, value })),
       consent: inserted!.consent ?? null
     })
+    // The team's chats hear that it came in, with a link to it, never the answers (SHADE decision 0056).
+    await tellChannels(inTx, form, inserted!.createdAt)
     return inserted!
   })
 
