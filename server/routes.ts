@@ -6,7 +6,7 @@ import { publishedFormByKey } from './sources.ts'
 import { submitForm } from './submit.ts'
 
 /**
- * Thin: parse, call the service, return. The public routes are served at /api/v1/user/forms/* (the site's forms: one
+ * Thin: parse, call the service, return. The public routes are served at /api/v1/account/forms/* (the site's forms: one
  * by its key, and sending one),
  * the rest at /api/plugins/forms/* (the admin's inbox). The CSV is a bulk export of visitors' answers: `personal`, so
  * only a signed-in team member takes it, never a token (SHADE decision 0006 point 12).
