@@ -57,7 +57,7 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `server/inbox.ts`: `listSubmissions`, `listSubmissionForms` (deleted forms with submissions too), `markSubmission`,
   `countUnread`, `deleteSubmission`, `deleteSubmissions`, `exportSubmissions` (CSV by key, formula-safe through
   `csvCell`, audited `forms.submissions.export`).
-- `server/routes.ts`: `POST /submit` (public, at `/api/v1/user/forms/submit`) and `GET /published/:key` (public, a
+- `server/routes.ts`: `POST /submit` (public, at `/api/v1/account/forms/submit`) and `GET /published/:key` (public, a
   published form by its key in `?language=`, as a frontend draws it: SHADE's lead site starter; cached a minute; never
   where submissions are emailed), the inbox's routes at `/api/plugins/forms/*`; the CSV route is `personal`: a
   signed-in session only, never a token.

@@ -24,7 +24,7 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
   await switchOn(page.request)
   const id = await publishedForm(page.request, `Inschrijving ${Date.now()}`)
   // A visitor's submission through the public route, by the fields' keys.
-  const sent = await page.request.post('/api/v1/user/forms/submit', { data: { 'form': id, 'naam': 'Ann', 'e-mail': 'ann@example.test', 'elapsedMs': 9000 } })
+  const sent = await page.request.post('/api/v1/account/forms/submit', { data: { 'form': id, 'naam': 'Ann', 'e-mail': 'ann@example.test', 'elapsedMs': 9000 } })
   expect(sent.ok()).toBe(true)
 
   const listed = page.waitForResponse(response => response.request().method() === 'GET' && new URL(response.url()).pathname === `/api/plugins/forms/forms/${id}/submissions`)
