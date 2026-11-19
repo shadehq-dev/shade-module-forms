@@ -1,13 +1,14 @@
 import * as z from 'zod'
 import { parseInput, SPAM_CHECK_RATE_LIMIT, type PluginRoute } from '@shadestack/plugin-sdk/server'
-import { MarkInput, PublishedFormAnswer, SubmissionQuery, SubmitInput } from '../shared/schema.ts'
+import { ChallengeAnswer, MarkInput, PublishedFormAnswer, SubmissionQuery, SubmitInput } from '../shared/schema.ts'
+import { newChallenge } from './altcha.ts'
 import { countUnread, deleteSubmission, deleteSubmissions, exportSubmissions, listSubmissionForms, listSubmissions, markSubmission } from './inbox.ts'
 import { publishedFormByKey } from './sources.ts'
 import { submitForm } from './submit.ts'
 
 /**
  * Thin: parse, call the service, return. The public routes are served at /api/v1/user/forms/* (the site's forms: one
- * by its key, and sending one),
+ * by its key, a proof-of-work challenge, and sending one),
  * the rest at /api/plugins/forms/* (the admin's inbox). The CSV is a bulk export of visitors' answers: `personal`, so
  * only a signed-in team member takes it, never a token (SHADE decision 0006 point 12).
  */
@@ -20,6 +21,16 @@ export const routes: PluginRoute[] = [
     doc: { summary: 'Sends a form: its answers by field key', body: SubmitInput },
     answer: z.object({ ok: z.literal(true) }),
     handler: (ctx, request) => submitForm(ctx, parseInput(SubmitInput, request.body), { ip: request.ip })
+  },
+  {
+    // A proof-of-work challenge (batch FO7, ALTCHA) the page answers before it sends a form: never cached, one each time.
+    method: 'GET',
+    path: '/challenge',
+    auth: 'public',
+    rateLimit: { limit: 60, windowMs: 60_000, key: 'ip' },
+    doc: { summary: 'A proof-of-work challenge (ALTCHA) to answer before sending a form' },
+    answer: ChallengeAnswer,
+    handler: ctx => newChallenge(ctx)
   },
   {
     // A published form by key, for a frontend that draws it itself (the lead site starter): public content, cached a

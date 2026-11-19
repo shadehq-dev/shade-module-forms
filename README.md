@@ -42,8 +42,18 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `shared/settings.ts`: the setting `aiAnswers` (off by default): whether the AI's tools may read the answers.
 - `server/forms.sql.ts`: `forms_submissions` (answers as jsonb, the published version, the page's language, the
   contact through the field with purpose `email`, the page when it has an address, the IP as a keyed hash, the
-  consent, read) and `forms_contracts` (a JSON Schema of the answers per published version, with each field's key,
-  kind and choice keys).
+  consent, read, when the sender's confirmation went), `forms_contracts` (a JSON Schema of the answers per published
+  version, with each field's key, kind and choice keys) and `forms_challenges` (each answered proof-of-work challenge's
+  salt, until it would have run out).
+- `server/altcha.ts` (batch FO7): `newChallenge` (an ALTCHA challenge signed with a keyed hash of SHADE's secret,
+  `CHALLENGE_MAX_NUMBER` 20 000, running out after 30 minutes) and `challengeAnswered` (the answer checked with
+  `altcha-lib/v1`, then kept once, so it can't be sent again). The browser's solver is SHADE's own
+  (`@shadestack/client/challenge`, and the island runtime's `callRoute` with `challenge`).
+- `server/confirmation.ts` (batch FO1): `sendConfirmation`, the sender's confirmation when the form's `confirm` is on
+  (`emailTemplates.confirmation`, editable on SHADE's Messages screen): a copy of the answers, free text cut to
+  `PREVIEW_LENGTH` and `unlinked` (no address or host in it can become a link), and SHADE's confirm-your-address link
+  (`links` purpose `confirm-address`, which confirms the contact) while the contact is unconfirmed; at most
+  `CONFIRMATIONS_PER_HOUR` an hour per visitor key and per address. Sent after the answer, never holding it up.
 - `server/submit.ts`: `submitForm` (public): only a published form and its fields by key, each value checked against
   its kind (messages in the page's language, `locales/`); `isSpam` and `SPAM_CHECK_RATE_LIMIT`; the consent text
   must be the form's in one of its languages; `findOrAddContact` for the `email` answer (unconfirmed); stores, audits
@@ -61,7 +71,9 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `server/inbox.ts`: `listSubmissions`, `listSubmissionForms` (deleted forms with submissions too), `markSubmission`,
   `countUnread`, `deleteSubmission`, `deleteSubmissions`, `exportSubmissions` (CSV by key, formula-safe through
   `csvCell`, audited `forms.submissions.export`).
-- `server/routes.ts`: `POST /submit` (public, at `/api/v1/user/forms/submit`) and `GET /published/:key` (public, a
+- `server/routes.ts`: `POST /submit` (public, at `/api/v1/user/forms/submit`; dropped quietly without a good
+  `altcha`), `GET /challenge` (public, a new proof-of-work challenge each time, 60 a minute per IP) and
+  `GET /published/:key` (public, a
   published form by its key in `?language=`, as a frontend draws it: SHADE's lead site starter; cached a minute; never
   where submissions are emailed), the inbox's routes at `/api/plugins/forms/*`; the CSV route is `personal`: a
   signed-in session only, never a token.
@@ -88,13 +100,17 @@ answers, per form in the admin waits until after SHADE 0.1.0.
 - `test/plugin.test.ts`: the loader's checks, the CSV route `personal`, its texts in English and Dutch.
 - `test/server/submit.test.ts` (Postgres): answers by key in their kinds' shapes, the unconfirmed contact, the event,
   the contract and its JSON Schema, the notification email, the message to the team's chats (never the answers), refusals in the page's language, spam and drafts, the save
-  and publish checks, finding and erasing a person's submissions.
+  and publish checks, finding and erasing a person's submissions; the proof-of-work (none, made up, or used twice:
+  nothing kept); the sender's confirmation (a form without an email field can't ask for it, the copy cut and unlinked,
+  the confirm link confirms the contact and is left out after) and its limit per visitor and per address.
+- `test/testing/fixtures.ts`: `solvedChallenge` and `submitSolved`, a submission as a browser sends it.
 - `test/server/inbox.test.ts` (Postgres): listing, read and unread, deleted forms, the CSV, permissions, retention;
   with the website plugin, "Sent from": a page with an address named, one without kept as none.
 - `test/server/starters.test.ts`: the Form starter is a component the editor takes, sent by key with the page's id.
 - `test/server/mcp.test.ts`: the AI's tools: no answers by default, the answers after an admin's opt-in with each read
   audited, hidden again after opting out, marking read.
-- `e2e/forms.spec.ts`: the inbox, the CSV from a session only, keys that follow labels until published.
+- `e2e/forms.spec.ts`: the inbox, the CSV from a session only, keys that follow labels until published; it answers
+  the challenge as a browser does.
 - `e2e/site/form.spec.ts`: a visitor sends the contact form from a page built with the Form starter, with that page's id.
 
 ## Releasing it

@@ -25,6 +25,7 @@ export const formsForms = pgTable('forms_forms', {
   successMessage: text('success_message'),
   consent: text('consent'),
   notify: text('notify'),
+  confirm: boolean('confirm').notNull().default(false),
   ...publishingColumns((): AnyPgColumn => formsFormsVersions.id),
   ...auditColumns()
 }, t => [
@@ -99,7 +100,8 @@ export const formsFormsVersions = pgTable('forms_forms_versions', {
   submitLabel: text('submit_label'),
   successMessage: text('success_message'),
   consent: text('consent'),
-  notify: text('notify')
+  notify: text('notify'),
+  confirm: boolean('confirm').notNull().default(false)
 }, t => [
   index('forms_forms_versions_key_idx').on(t.key),
   index('forms_forms_versions_parent_idx').on(t.parentId, t.versionCreatedAt)

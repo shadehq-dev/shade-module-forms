@@ -48,6 +48,18 @@
         "siteName": "Voorbeeld",
         "answers": "Name:\nAnn de Vries\n\nMessage:\nCould you call me back?"
       }
+    },
+    "confirmation": {
+      "title": "Confirmation to the sender",
+      "description": "Sent to the address a visitor typed, when the form asks for it: a copy of what they sent.",
+      "subject": "We received your message: {form}",
+      "body": "Thank you for your message through \"{form}\". This is a copy of what you sent:\n\n{copy}\n{confirm}\n—\n{siteName}\nYou get this email because this address was typed into a form on our site. If that was not you, you can ignore it.",
+      "samples": {
+        "form": "Contact",
+        "siteName": "Voorbeeld",
+        "copy": "Name:\nAnn de Vries\n\nMessage:\nCould you call me back?",
+        "confirm": ""
+      }
     }
   },
   "channels": {
@@ -57,5 +69,17 @@
       "sent": "Sent",
       "open": "Open in the inbox"
     }
+  },
+  "links": {
+    "confirm": {
+      "title": "Confirm your email address",
+      "ask": "Press the button to confirm this is your email address.",
+      "button": "Confirm my address",
+      "doneTitle": "Your address is confirmed",
+      "done": "Thank you: your email address is confirmed."
+    }
+  },
+  "confirmation": {
+    "link": "\nTo confirm this is your address, open this link:\n{url}\n"
   }
 }

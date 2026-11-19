@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import { setUpEmail } from '@shadestack/e2e/helpers'
 
@@ -5,6 +6,15 @@ import { setUpEmail } from '@shadestack/e2e/helpers'
 async function switchOn(request: APIRequestContext) {
   await setUpEmail(request)
   expect((await request.put('/api/plugins/catalog/forms/enabled', { data: { enabled: true } })).ok()).toBe(true)
+}
+
+/** The answer to the plugin's proof-of-work challenge (FO7, ALTCHA), worked out as a browser does. */
+async function solved(request: APIRequestContext): Promise<string> {
+  const challenge = await (await request.get('/api/v1/user/forms/challenge')).json() as { algorithm: string, challenge: string, maxnumber: number, salt: string, signature: string }
+  for (let number = 0; number <= challenge.maxnumber; number++) {
+    if (createHash('sha256').update(`${challenge.salt}${number}`).digest('hex') === challenge.challenge) return btoa(JSON.stringify({ ...challenge, number, maxnumber: undefined }))
+  }
+  throw new Error('The challenge has no solution')
 }
 
 /** A form built and published through the collection API. */
@@ -24,7 +34,7 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
   await switchOn(page.request)
   const id = await publishedForm(page.request, `Inschrijving ${Date.now()}`)
   // A visitor's submission through the public route, by the fields' keys.
-  const sent = await page.request.post('/api/v1/user/forms/submit', { data: { 'form': id, 'naam': 'Ann', 'e-mail': 'ann@example.test', 'elapsedMs': 9000 } })
+  const sent = await page.request.post('/api/v1/user/forms/submit', { data: { 'form': id, 'naam': 'Ann', 'e-mail': 'ann@example.test', 'elapsedMs': 9000, 'altcha': await solved(page.request) } })
   expect(sent.ok()).toBe(true)
 
   const listed = page.waitForResponse(response => response.request().method() === 'GET' && new URL(response.url()).pathname === `/api/plugins/forms/forms/${id}/submissions`)

@@ -7,7 +7,7 @@ import forms from '../../plugin.ts'
 import { formsForms } from '../../server/collections.generated.sql.ts'
 import { formsSubmissions } from '../../server/forms.sql.ts'
 import { formsTools } from '../../server/mcp.ts'
-import { submitForm } from '../../server/submit.ts'
+import { submitSolved } from '../testing/fixtures.ts'
 
 const pluginsDir = fileURLToPath(new URL('../../..', import.meta.url))
 
@@ -52,7 +52,7 @@ describe('the MCP tools', () => {
   async function received() {
     const entry = await createEntry(admin(), 'forms-forms', { data: CONTACT })
     await publishEntry(admin(), 'forms-forms', entry.id, {})
-    await submitForm(test.ctx(null), { 'form': entry.id, 'naam': 'Ann de Vries', 'e-mail': 'ann@example.org', 'bericht': '', 'website': '', 'elapsedMs': 9000 }, { ip: null })
+    await submitSolved(test.ctx(null), { 'form': entry.id, 'naam': 'Ann de Vries', 'e-mail': 'ann@example.org', 'bericht': '', 'website': '', 'elapsedMs': 9000 }, { ip: null })
     const [row] = await test.db.select().from(formsSubmissions)
     return { form: entry.id, submission: row!.id }
   }

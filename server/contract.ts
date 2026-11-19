@@ -97,14 +97,18 @@ export const checkFormSave: SaveCheck = async (_tx, entry) => {
 }
 
 /**
- * Before a form is published: once a version was published, the form's key stays, and a field key keeps its kind (a
- * field of another kind needs another key). Compared with the version published last.
+ * Before a form is published: a confirmation to the sender needs a field with the purpose email (batch FO1); once a
+ * version was published, the form's key stays, and a field key keeps its kind (a field of another kind needs another
+ * key). Compared with the version published last.
  */
 export const checkFormPublish: PublishCheck = async (tx, entry) => {
-  const before = await latestContract(tx, entry.id)
-  if (!before) return []
   const data = entry.data as FormData
   const issues: { path: string, message: string }[] = []
+  if (data.confirm && !(data.fields ?? []).some(field => field.role === 'email')) {
+    issues.push({ path: 'data.confirm', message: 'A confirmation goes to the address the sender typed: give a field the purpose Email first.' })
+  }
+  const before = await latestContract(tx, entry.id)
+  if (!before) return issues
   if (data.key !== before.key) issues.push({ path: 'data.key', message: 'Other plugins know the form by the key it had when it was published: change it back.' })
   const kinds = new Map(before.fields.map(field => [field.key, field.kind]))
   ;(data.fields ?? []).forEach((field, at) => {

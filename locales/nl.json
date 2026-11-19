@@ -48,6 +48,18 @@
         "siteName": "Voorbeeld",
         "answers": "Naam:\nAnn de Vries\n\nBericht:\nKunt u mij terugbellen?"
       }
+    },
+    "confirmation": {
+      "title": "Bevestiging aan de afzender",
+      "description": "Gaat naar het adres dat een bezoeker invulde, als het formulier erom vraagt: een kopie van wat ze stuurden.",
+      "subject": "We hebben je bericht ontvangen: {form}",
+      "body": "Bedankt voor je bericht via \"{form}\". Dit is een kopie van wat je stuurde:\n\n{copy}\n{confirm}\n—\n{siteName}\nJe krijgt deze e-mail omdat dit adres is ingevuld in een formulier op onze site. Was jij dat niet, dan kun je hem negeren.",
+      "samples": {
+        "form": "Contact",
+        "siteName": "Voorbeeld",
+        "copy": "Naam:\nAnn de Vries\n\nBericht:\nKunnen jullie me terugbellen?",
+        "confirm": ""
+      }
     }
   },
   "channels": {
@@ -57,5 +69,17 @@
       "sent": "Verstuurd",
       "open": "Openen in de inbox"
     }
+  },
+  "links": {
+    "confirm": {
+      "title": "Bevestig je e-mailadres",
+      "ask": "Druk op de knop om te bevestigen dat dit jouw e-mailadres is.",
+      "button": "Mijn adres bevestigen",
+      "doneTitle": "Je adres is bevestigd",
+      "done": "Bedankt: je e-mailadres is bevestigd."
+    }
+  },
+  "confirmation": {
+    "link": "\nOpen deze link om te bevestigen dat dit jouw adres is:\n{url}\n"
   }
 }

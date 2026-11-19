@@ -120,8 +120,9 @@ const form = {
                 busy: t('starters.form.outcomes.busy'),
                 failed: t('starters.form.outcomes.failed')
               })
-              // The page it is on, for the inbox's "Sent from" (kept only when the page has an address on the site).
-            ], undefined, [on('submit', route('POST', '/submit', { form: true, body: { pageId: path('page', 'id') }, status: 'sent' }))])
+              // The page it is on, for the inbox's "Sent from" (kept only when the page has an address on the site), and
+              // the answer to the plugin's proof-of-work challenge, which the browser works out before it sends (FO7).
+            ], undefined, [on('submit', route('POST', '/submit', { form: true, challenge: true, body: { pageId: path('page', 'id') }, status: 'sent' }))])
           ])
         ])]
       }]

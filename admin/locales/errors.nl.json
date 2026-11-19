@@ -6,5 +6,6 @@
   "Other plugins know the form by the key it had when it was published: change it back.": "Andere plugins kennen het formulier onder de sleutel die het had toen het werd gepubliceerd: zet die terug.",
   "This key is a name the page or the form already uses: choose another (such as action-field)": "Deze sleutel is een naam die de pagina of het formulier al gebruikt: kies een andere (zoals action-field)",
   "This key is taken by what every form sends: choose another": "Deze sleutel is bezet door wat elk formulier meestuurt: kies een andere",
-  "This key was a field of another type when the form was published. Give the field a new key.": "Deze sleutel was een veld van een ander soort toen het formulier werd gepubliceerd. Geef het veld een nieuwe sleutel."
+  "This key was a field of another type when the form was published. Give the field a new key.": "Deze sleutel was een veld van een ander soort toen het formulier werd gepubliceerd. Geef het veld een nieuwe sleutel.",
+  "A confirmation goes to the address the sender typed: give a field the purpose Email first.": "Een bevestiging gaat naar het adres dat de afzender invulde: geef eerst een veld het doel E-mail."
 }
