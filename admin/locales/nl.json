@@ -49,6 +49,16 @@
         "confirm": "Alles verwijderen",
         "done": "Inzendingen verwijderd"
       },
+      "lead": "{total} in totaal, {unread} nieuw",
+      "read": "Gelezen",
+      "detailTitle": "Inzending van {when}",
+      "history": {
+        "title": "Geschiedenis",
+        "received": "Ontvangen",
+        "from": "Via de pagina {page}",
+        "notified": "Melding gemaild",
+        "read": "Gemarkeerd als gelezen"
+      },
       "yes": "Ja",
       "no": "Nee"
     },

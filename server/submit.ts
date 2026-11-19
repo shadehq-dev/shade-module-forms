@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm'
 import {
   actAsPlugin,
   emit,
@@ -164,7 +165,9 @@ export async function submitForm(ctx: ServiceContext, input: unknown, meta: { ip
 
   // Not awaited: a slow or unreachable mail server never holds up the visitor (the email queue tries a failed send again).
   if (notify.length) {
-    void sendNotification(ctx, form, row.answers, notify).catch((error: unknown) => {
+    void sendNotification(ctx, form, row.answers, notify).then(async () => {
+      await ctx.db.update(formsSubmissions).set({ notifiedAt: new Date() }).where(eq(formsSubmissions.id, row.id))
+    }).catch((error: unknown) => {
       ctx.log.error(`the submission ${row.id} could not be emailed: ${error instanceof Error ? error.name : 'unknown'}`)
     })
   }

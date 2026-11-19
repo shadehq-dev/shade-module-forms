@@ -42,7 +42,7 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `shared/settings.ts`: the setting `aiAnswers` (off by default): whether the AI's tools may read the answers.
 - `server/forms.sql.ts`: `forms_submissions` (answers as jsonb, the published version, the page's language, the
   contact through the field with purpose `email`, the page when it has an address, the IP as a keyed hash, the
-  consent, read) and `forms_contracts` (a JSON Schema of the answers per published version, with each field's key,
+  consent, when it was marked read and when its notification went to the email queue) and `forms_contracts` (a JSON Schema of the answers per published version, with each field's key,
   kind and choice keys).
 - `server/submit.ts`: `submitForm` (public): only a published form and its fields by key, each value checked against
   its kind (messages in the page's language, `locales/`); `isSpam` and `SPAM_CHECK_RATE_LIMIT`; the consent text
@@ -73,7 +73,8 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `server/mcp.ts`: the AI's tools (E3b), read and triage only: `forms_list`, `forms_submissions`, `forms_submission`
   (which form, when, read or not, which fields were filled in; the answers only while `aiAnswers` is on, each such read
   audited as `forms.ai.answers`, the setting read at every call) and `forms_mark_read`.
-- `admin/SubmissionsPage.vue` (the inbox, `/plugins/forms/submissions`), `admin/UnreadWidget.vue` (the dashboard
+- `admin/SubmissionsPage.vue` (the inbox, `/plugins/forms/submissions`: the list and the opened submission with its
+  history, `admin/submission-history.ts`), `admin/UnreadWidget.vue` (the dashboard
   widget), `admin/locales/`.
 
 ## The submission contract
