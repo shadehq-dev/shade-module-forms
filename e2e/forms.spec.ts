@@ -10,7 +10,7 @@ async function switchOn(request: APIRequestContext) {
 
 /** The answer to the plugin's proof-of-work challenge (FO7, ALTCHA), worked out as a browser does. */
 async function solved(request: APIRequestContext): Promise<string> {
-  const challenge = await (await request.get('/api/v1/user/forms/challenge')).json() as { algorithm: string, challenge: string, maxnumber: number, salt: string, signature: string }
+  const challenge = await (await request.get('/api/v1/account/forms/challenge')).json() as { algorithm: string, challenge: string, maxnumber: number, salt: string, signature: string }
   for (let number = 0; number <= challenge.maxnumber; number++) {
     if (createHash('sha256').update(`${challenge.salt}${number}`).digest('hex') === challenge.challenge) return btoa(JSON.stringify({ ...challenge, number, maxnumber: undefined }))
   }
@@ -34,7 +34,7 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
   await switchOn(page.request)
   const id = await publishedForm(page.request, `Inschrijving ${Date.now()}`)
   // A visitor's submission through the public route, by the fields' keys.
-  const sent = await page.request.post('/api/v1/user/forms/submit', { data: { 'form': id, 'naam': 'Ann', 'e-mail': 'ann@example.test', 'elapsedMs': 9000, 'altcha': await solved(page.request) } })
+  const sent = await page.request.post('/api/v1/account/forms/submit', { data: { 'form': id, 'naam': 'Ann', 'e-mail': 'ann@example.test', 'elapsedMs': 9000, 'altcha': await solved(page.request) } })
   expect(sent.ok()).toBe(true)
 
   const listed = page.waitForResponse(response => response.request().method() === 'GET' && new URL(response.url()).pathname === `/api/plugins/forms/forms/${id}/submissions`)
@@ -52,6 +52,14 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
   await expect(row.getByRole('link', { name: 'Reply by email' })).toHaveAttribute('href', /^mailto:ann%40example\.test\?subject=Re%3A%20/)
   await row.getByRole('button', { name: 'Mark as read' }).click()
   await expect(row.getByText('New', { exact: true })).toHaveCount(0)
+
+  // Opened beside the list: every answer, and what happened to it.
+  await row.getByRole('cell').nth(1).click()
+  const detail = page.getByTestId('forms-submission-detail')
+  await expect(detail).toContainText('ann@example.test')
+  await expect(detail.getByRole('listitem').filter({ hasText: 'Received' })).toBeVisible()
+  await expect(detail.getByRole('listitem').filter({ hasText: 'Marked as read' })).toBeVisible()
+  await page.keyboard.press('Escape')
 
   await row.getByRole('button', { name: 'Delete this submission' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()

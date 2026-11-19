@@ -42,9 +42,9 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `shared/settings.ts`: the setting `aiAnswers` (off by default): whether the AI's tools may read the answers.
 - `server/forms.sql.ts`: `forms_submissions` (answers as jsonb, the published version, the page's language, the
   contact through the field with purpose `email`, the page when it has an address, the IP as a keyed hash, the
-  consent, read, when the sender's confirmation went), `forms_contracts` (a JSON Schema of the answers per published
-  version, with each field's key, kind and choice keys) and `forms_challenges` (each answered proof-of-work challenge's
-  salt, until it would have run out).
+  consent, when it was marked read, when its notification went to the email queue and when the sender's confirmation
+  went), `forms_contracts` (a JSON Schema of the answers per published version, with each field's key, kind and choice
+  keys) and `forms_challenges` (each answered proof-of-work challenge's salt, until it would have run out).
 - `server/altcha.ts` (batch FO7): `newChallenge` (an ALTCHA challenge signed with a keyed hash of SHADE's secret,
   `CHALLENGE_MAX_NUMBER` 20 000, running out after 30 minutes) and `challengeAnswered` (the answer checked with
   `altcha-lib/v1`, then kept once, so it can't be sent again). The browser's solver is SHADE's own
@@ -71,7 +71,7 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `server/inbox.ts`: `listSubmissions`, `listSubmissionForms` (deleted forms with submissions too), `markSubmission`,
   `countUnread`, `deleteSubmission`, `deleteSubmissions`, `exportSubmissions` (CSV by key, formula-safe through
   `csvCell`, audited `forms.submissions.export`).
-- `server/routes.ts`: `POST /submit` (public, at `/api/v1/user/forms/submit`; dropped quietly without a good
+- `server/routes.ts`: `POST /submit` (public, at `/api/v1/account/forms/submit`; dropped quietly without a good
   `altcha`), `GET /challenge` (public, a new proof-of-work challenge each time, 60 a minute per IP) and
   `GET /published/:key` (public, a
   published form by its key in `?language=`, as a frontend draws it: SHADE's lead site starter; cached a minute; never
@@ -85,7 +85,8 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `server/mcp.ts`: the AI's tools (E3b), read and triage only: `forms_list`, `forms_submissions`, `forms_submission`
   (which form, when, read or not, which fields were filled in; the answers only while `aiAnswers` is on, each such read
   audited as `forms.ai.answers`, the setting read at every call) and `forms_mark_read`.
-- `admin/SubmissionsPage.vue` (the inbox, `/plugins/forms/submissions`), `admin/UnreadWidget.vue` (the dashboard
+- `admin/SubmissionsPage.vue` (the inbox, `/plugins/forms/submissions`: the list and the opened submission with its
+  history, `admin/submission-history.ts`), `admin/UnreadWidget.vue` (the dashboard
   widget), `admin/locales/`.
 
 ## The submission contract

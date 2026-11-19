@@ -49,6 +49,16 @@
         "confirm": "Delete all",
         "done": "Submissions deleted"
       },
+      "lead": "{total} in all, {unread} new",
+      "read": "Read",
+      "detailTitle": "Submission of {when}",
+      "history": {
+        "title": "History",
+        "received": "Received",
+        "from": "Through the page {page}",
+        "notified": "Notification emailed",
+        "read": "Marked as read"
+      },
       "yes": "Yes",
       "no": "No"
     },

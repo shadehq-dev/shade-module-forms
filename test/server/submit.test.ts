@@ -220,6 +220,8 @@ describe('sending a form', () => {
     expect(mail[0]).toMatchObject({ to: ['winkel@voorbeeld.test'], replyTo: 'Ann@Example.org', subject: 'Contact via Fietsenmaker Zuid' })
     expect(mail[0]!.text).toContain('Fiets:\nE-bike')
     expect(mail[0]!.text).toContain('Terugbellen:\nJa')
+    // Its time kept for the inbox's history.
+    await expect.poll(async () => (await test.db.select({ notifiedAt: formsSubmissions.notifiedAt }).from(formsSubmissions))[0]?.notifiedAt).toBeInstanceOf(Date)
   })
 
   it('refuses what the form doesn\'t take, every field at once, in the page\'s language', async () => {

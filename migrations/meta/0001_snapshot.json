@@ -1,50 +1,9 @@
 {
-  "id": "cb7ffed7-28a5-485c-8c6c-8e767cf2b2f8",
+  "id": "8c9fc001-98ea-4bcb-b461-6e423d2c575d",
   "prevId": "61cfc50e-74d5-44fb-82d4-42ef9af8171d",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.forms_challenges": {
-      "name": "forms_challenges",
-      "schema": "",
-      "columns": {
-        "salt": {
-          "name": "salt",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "forms_challenges_expires_idx": {
-          "name": "forms_challenges_expires_idx",
-          "columns": [
-            {
-              "expression": "expires_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.forms_contracts": {
       "name": "forms_contracts",
       "schema": "",
@@ -184,15 +143,14 @@
           "primaryKey": false,
           "notNull": false
         },
-        "read": {
-          "name": "read",
-          "type": "boolean",
+        "read_at": {
+          "name": "read_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": true,
-          "default": false
+          "notNull": false
         },
-        "confirmation_sent_at": {
-          "name": "confirmation_sent_at",
+        "notified_at": {
+          "name": "notified_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
@@ -232,27 +190,6 @@
           "columns": [
             {
               "expression": "contact_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "forms_submissions_ip_created_idx": {
-          "name": "forms_submissions_ip_created_idx",
-          "columns": [
-            {
-              "expression": "ip_hash",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -331,13 +268,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "confirm": {
-          "name": "confirm",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "status": {
           "name": "status",
@@ -1024,13 +954,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "confirm": {
-          "name": "confirm",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         }
       },
       "indexes": {

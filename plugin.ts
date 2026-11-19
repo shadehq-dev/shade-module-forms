@@ -33,8 +33,8 @@ export default definePlugin({
 
   // What it may do (SHADE decision 0008): its public route (the site's forms) and admin routes, notifications by email,
   // the submissions' personal data, its dashboard widget, and hearing its forms published (subscribe). Its submissions
-  // refer to contacts, which the consent screen lists under users; optional, as visitors send forms without an account.
-  capabilities: { http: {}, email: {}, personalData: {}, users: { need: 'optional' }, adminPlaces: {}, subscribe: {}, channels: { kinds: { submission: 'A form was sent: which form, when, and a link to it in the inbox (never the answers)' } } },
+  // refer to contacts, which the consent screen lists under accounts; optional, as visitors send forms without an account.
+  capabilities: { http: {}, email: {}, personalData: {}, accounts: { need: 'optional' }, adminPlaces: {}, subscribe: {}, channels: { kinds: { submission: 'A form was sent: which form, when, and a link to it in the inbox (never the answers)' } } },
 
   // One event for every form (SHADE decision 0053 point 2): a subscriber filters on `form.key`. Not sent out as a
   // webhook yet: which forms' answers may leave is chosen per form, after 0.1.0.

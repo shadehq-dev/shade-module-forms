@@ -167,8 +167,12 @@ export const Submission = z.object({
   pageTitle: z.string().nullable(),
   /** The consent the visitor gave with it, if the form asked. */
   consent: GivenConsent.nullable(),
-  /** Opened in the admin. */
+  /** Marked read: opened in the admin, or by the AI's triage. */
   read: z.boolean(),
+  /** When it was marked read; null while it is new. */
+  readAt: z.string().nullable(),
+  /** When the notification email went to the email queue; null when no one was notified. */
+  notifiedAt: z.string().nullable(),
   createdAt: z.string()
 })
 export type Submission = z.infer<typeof Submission>

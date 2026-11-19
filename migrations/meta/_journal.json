@@ -12,8 +12,15 @@
     {
       "idx": 1,
       "version": "7",
-      "when": 1795055972343,
-      "tag": "0001_confirmation_and_challenges",
+      "when": 1795047698808,
+      "tag": "0001_read_and_notified_times",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795092101495,
+      "tag": "0002_confirmation_and_challenges",
       "breakpoints": true
     }
   ]

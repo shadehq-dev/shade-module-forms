@@ -104,8 +104,8 @@ describe('the MCP tools', () => {
   it('mark submissions read, the AI\'s only change, and refuse a team member without the AI\'s actions', async () => {
     const { submission } = await received()
     expect(await run('forms_mark_read', { submissions: [submission] })).toEqual({ marked: 1 })
-    const [row] = await test.db.select({ read: formsSubmissions.read }).from(formsSubmissions).where(eq(formsSubmissions.id, submission))
-    expect(row?.read).toBe(true)
+    const [row] = await test.db.select({ readAt: formsSubmissions.readAt }).from(formsSubmissions).where(eq(formsSubmissions.id, submission))
+    expect(row?.readAt).toBeInstanceOf(Date)
     await expect(run('forms_submissions', { form: submission }, 'editor')).rejects.toMatchObject({ code: 'FORBIDDEN' })
   })
 })

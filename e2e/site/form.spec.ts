@@ -22,7 +22,7 @@ test('sends the contact form by its fields\' keys from a page built with the For
   await page.getByRole('button', { name: 'Verstuur' }).click()
   await expect(page.getByText('Bedankt, we antwoorden snel.')).toBeHidden()
   await page.getByRole('checkbox', { name: 'Ik ga akkoord met de privacyverklaring.' }).check()
-  const sent = page.waitForResponse(response => response.url().endsWith('/api/v1/user/forms/submit'))
+  const sent = page.waitForResponse(response => response.url().endsWith('/api/v1/account/forms/submit'))
   await page.getByRole('button', { name: 'Verstuur' }).click()
   expect((await sent).status()).toBe(200)
   // With the page it was sent from, for the inbox's "Sent from".
