@@ -54,6 +54,10 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
   key keeps its kind).
 - `server/notify.ts`: the notification email (`emailTemplates.submission`, editable on SHADE's Messages screen),
   `notifyAddresses`, `answerText`.
+- `server/channel.ts`: `tellChannels`, the message to the team's chats (SHADE decision 0056, batch FO6a): kind
+  `submission` (the `channels` capability), sent in the submission's transaction to each channel an admin ticked
+  `forms.submission` for; the form's title, when it was sent and a link to it in the inbox, in the site's language
+  (`locales/`, `channels.submission.*`), never the answers.
 - `server/inbox.ts`: `listSubmissions`, `listSubmissionForms` (deleted forms with submissions too), `markSubmission`,
   `countUnread`, `deleteSubmission`, `deleteSubmissions`, `exportSubmissions` (CSV by key, formula-safe through
   `csvCell`, audited `forms.submissions.export`).
@@ -83,7 +87,7 @@ answers, per form in the admin waits until after SHADE 0.1.0.
 
 - `test/plugin.test.ts`: the loader's checks, the CSV route `personal`, its texts in English and Dutch.
 - `test/server/submit.test.ts` (Postgres): answers by key in their kinds' shapes, the unconfirmed contact, the event,
-  the contract and its JSON Schema, the notification email, refusals in the page's language, spam and drafts, the save
+  the contract and its JSON Schema, the notification email, the message to the team's chats (never the answers), refusals in the page's language, spam and drafts, the save
   and publish checks, finding and erasing a person's submissions.
 - `test/server/inbox.test.ts` (Postgres): listing, read and unread, deleted forms, the CSV, permissions, retention;
   with the website plugin, "Sent from": a page with an address named, one without kept as none.

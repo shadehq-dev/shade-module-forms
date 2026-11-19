@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm'
 import * as z from 'zod'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { contactEmail, createEntry, getEntry, publishEntry, saveEntry, type ServiceContext } from '@shadestack/plugin-sdk/server'
-import { erasePersonalData, findPersonalData, refreshPluginSwitch, runQueuedJobs, setPluginEnabled, tables, testInstance, updateEmailSettings, type EmailDriver, type TestInstance } from '@shadestack/plugin-sdk/testing'
+import { createChannel, erasePersonalData, findPersonalData, refreshPluginSwitch, runQueuedJobs, setChannelSeams, setPluginEnabled, tables, testInstance, updateEmailSettings, type EmailDriver, type TestInstance } from '@shadestack/plugin-sdk/testing'
 import forms from '../../plugin.ts'
 import { formsForms } from '../../server/collections.generated.sql.ts'
 import { formsContracts, formsSubmissions } from '../../server/forms.sql.ts'
@@ -52,7 +52,7 @@ describe('sending a form', () => {
     test = await testInstance([forms], {
       pluginsDir,
       site: { siteName: 'Fietsenmaker Zuid' },
-      context: () => ({ mail: { send: async (message) => {
+      context: () => ({ adminUrl: 'https://admin.voorbeeld.test', mail: { send: async (message) => {
         mail.push(message)
       } } })
     })
@@ -74,11 +74,36 @@ describe('sending a form', () => {
   const admin = (): ServiceContext => test.ctx('admin')
   const visitor = (): ServiceContext => test.ctx(null)
 
+  /** What the team's chats got (SHADE decision 0056): the stand-in network's requests. */
+  const chats: { url: string, body: string }[] = []
+  beforeAll(() => setChannelSeams({
+    resolve: async () => ['8.8.8.8'],
+    send: async (url, request) => {
+      chats.push({ url: url.toString(), body: new TextDecoder().decode(request.body ?? new Uint8Array()) })
+      return new Response('ok', { status: 200 })
+    }
+  }))
+  afterAll(() => setChannelSeams({}))
+
   /** A published contact form, with `data` over the default. */
   async function published(data: Record<string, unknown> = {}) {
     const entry = await createEntry(admin(), 'forms-forms', { data: { ...CONTACT, ...data } })
     return publishEntry(admin(), 'forms-forms', entry.id, {})
   }
+
+  it('tells the team\'s chats that a form was sent, with when and a link to it, never the answers', async () => {
+    const form = await published()
+    await createChannel(admin(), { transport: 'discord', name: 'Team', url: 'https://discord.voorbeeld.test/api/webhooks/1/abc', kinds: ['forms.submission'] })
+    chats.length = 0
+    await submitForm(visitor(), sent(form.id), { ip: '203.0.113.9' })
+    await runQueuedJobs(admin())
+    expect(chats).toHaveLength(1)
+    const embed = JSON.parse(chats[0]!.body).embeds[0]
+    // In the site's language, with the inbox's address for this form.
+    expect(embed).toMatchObject({ title: 'Een formulier is verstuurd: Contact', url: `https://admin.voorbeeld.test/plugins/forms/submissions?form=${form.id}` })
+    expect(embed.fields.map((field: { name: string }) => field.name)).toEqual(['Formulier', 'Verstuurd'])
+    for (const answer of ['Ann de Vries', 'Ann@Example.org', 'e-bike']) expect(chats[0]!.body).not.toContain(answer)
+  })
 
   it('keeps the answers by key in one shape per kind, linked to an unconfirmed contact, and emits one event', async () => {
     const form = await published()
