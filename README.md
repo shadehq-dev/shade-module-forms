@@ -34,7 +34,7 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
   field may have a purpose (`role`, HTML's `autocomplete` names); the form has a `key` of its own. Its tables are
   generated (`server/collections.generated.sql.ts`).
 - `shared/schema.ts`: the field kinds and purposes, `toPublishedForm`, `SubmitInput` (the form's id, its fields' values
-  by key, the honeypot `website`, `elapsedMs`, the consent text and the page's language), `Answer` (`{ key, kind,
+  by key, the honeypot `website`, `elapsedMs`, the consent text, the page's language and its id), `Answer` (`{ key, kind,
   role, label, value, choice }`: one value shape per kind), `SubmissionReceived` (the event's data, without labels),
   `Submission` and the inbox's inputs.
 - `shared/actions.ts`: `forms.submissions.read` and `forms.submissions.delete` (editors have both; the AI neither),
@@ -85,12 +85,13 @@ answers, per form in the admin waits until after SHADE 0.1.0.
 - `test/server/submit.test.ts` (Postgres): answers by key in their kinds' shapes, the unconfirmed contact, the event,
   the contract and its JSON Schema, the notification email, refusals in the page's language, spam and drafts, the save
   and publish checks, finding and erasing a person's submissions.
-- `test/server/inbox.test.ts` (Postgres): listing, read and unread, deleted forms, the CSV, permissions, retention.
-- `test/server/starters.test.ts`: the Form starter is a component the editor takes, sent by key.
+- `test/server/inbox.test.ts` (Postgres): listing, read and unread, deleted forms, the CSV, permissions, retention;
+  with the website plugin, "Sent from": a page with an address named, one without kept as none.
+- `test/server/starters.test.ts`: the Form starter is a component the editor takes, sent by key with the page's id.
 - `test/server/mcp.test.ts`: the AI's tools: no answers by default, the answers after an admin's opt-in with each read
   audited, hidden again after opting out, marking read.
 - `e2e/forms.spec.ts`: the inbox, the CSV from a session only, keys that follow labels until published.
-- `e2e/site/form.spec.ts`: a visitor sends the contact form from a page built with the Form starter.
+- `e2e/site/form.spec.ts`: a visitor sends the contact form from a page built with the Form starter, with that page's id.
 
 ## Releasing it
 ```

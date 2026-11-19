@@ -23,6 +23,8 @@ describe('the starter components', () => {
   it('sends the form by its fields\' keys, with the form and the page\'s language, to the public route', () => {
     const tree = JSON.stringify(STARTERS[0]!.component.tree)
     expect(tree).toContain('"action":"callRoute","plugin":"forms","route":"/submit","method":"POST","form":true')
+    // With the page it is on, for the inbox's "Sent from".
+    expect(tree).toContain('"body":{"pageId":{"type":"path","root":"page","keys":["id"]}}')
     for (const name of ['form', 'language', 'website', 'consent']) expect(tree).toContain(JSON.stringify({ kind: 'literal', value: name }))
     // Each control is named by its field's key, and tells the browser what it is for.
     expect(tree).toContain('"name":{"kind":"binding","expression":{"type":"path","root":"field","keys":["key"]}}')
