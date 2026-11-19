@@ -120,4 +120,6 @@ pnpm package                                     # dist/forms-<version>.shade-pl
 pnpm exec shade-plugin sign dist/forms-<version>.shade-plugin.json --name <key name> --key <private key file>
 ```
 
+Anyone can build this plugin from its source and sign it with a key of their own; an instance trusts the keys its operator sets in `SHADE_TRUSTED_PLUGIN_KEYS`, or an admin approves the package.
+
 See *Writing a plugin* in the SHADE docs, and *Forms* for what it does.
