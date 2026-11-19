@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@shadestack/plugin-sdk": "workspace:^",
+    "altcha-lib": "2.8.0",
     "drizzle-orm": "^0.45.3",
     "zod": "^4.6.7"
   },

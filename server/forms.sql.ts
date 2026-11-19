@@ -28,10 +28,13 @@ export const formsSubmissions = pgTable('forms_submissions', {
   readAt: timestamp('read_at', { withTimezone: true }),
   /** When the notification email went to the email queue; null when the form notifies no one, or it could not go. */
   notifiedAt: timestamp('notified_at', { withTimezone: true }),
+  /** When the sender's confirmation email went (batch FO1), counted for its limit per visitor and per address. */
+  confirmationSentAt: timestamp('confirmation_sent_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 }, t => [
   index('forms_submissions_form_created_idx').on(t.formId, t.createdAt),
-  index('forms_submissions_contact_idx').on(t.contactId)
+  index('forms_submissions_contact_idx').on(t.contactId),
+  index('forms_submissions_ip_created_idx').on(t.ipHash, t.createdAt)
 ])
 
 /**
@@ -51,3 +54,12 @@ export const formsContracts = pgTable('forms_contracts', {
   primaryKey({ columns: [t.formId, t.versionId] }),
   index('forms_contracts_form_published_idx').on(t.formId, t.publishedAt)
 ])
+
+/**
+ * The proof-of-work challenges already answered (batch FO7, ALTCHA): each challenge's salt once, so a solved challenge
+ * is never sent twice. Kept only until the challenge would have run out anyway.
+ */
+export const formsChallenges = pgTable('forms_challenges', {
+  salt: text('salt').primaryKey(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull()
+}, t => [index('forms_challenges_expires_idx').on(t.expiresAt)])

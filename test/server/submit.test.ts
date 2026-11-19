@@ -3,12 +3,14 @@ import { eq } from 'drizzle-orm'
 import * as z from 'zod'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { contactEmail, createEntry, getEntry, publishEntry, saveEntry, type ServiceContext } from '@shadestack/plugin-sdk/server'
-import { createChannel, erasePersonalData, findPersonalData, refreshPluginSwitch, runQueuedJobs, setChannelSeams, setPluginEnabled, tables, testInstance, updateEmailSettings, type EmailDriver, type TestInstance } from '@shadestack/plugin-sdk/testing'
+import { createChannel, erasePersonalData, followLink, findPersonalData, refreshPluginSwitch, runQueuedJobs, setChannelSeams, setPluginEnabled, tables, testInstance, updateEmailSettings, type EmailDriver, type TestInstance } from '@shadestack/plugin-sdk/testing'
 import forms from '../../plugin.ts'
 import { formsForms } from '../../server/collections.generated.sql.ts'
 import { formsContracts, formsSubmissions } from '../../server/forms.sql.ts'
 import { publishedFormByKey } from '../../server/sources.ts'
+import { submitSolved, solvedChallenge } from '../testing/fixtures.ts'
 import { submitForm } from '../../server/submit.ts'
+import { CONFIRMATIONS_PER_HOUR, unlinked } from '../../server/confirmation.ts'
 
 const pluginsDir = fileURLToPath(new URL('../../..', import.meta.url))
 
@@ -95,7 +97,7 @@ describe('sending a form', () => {
     const form = await published()
     await createChannel(admin(), { transport: 'discord', name: 'Team', url: 'https://discord.voorbeeld.test/api/webhooks/1/abc', kinds: ['forms.submission'] })
     chats.length = 0
-    await submitForm(visitor(), sent(form.id), { ip: '203.0.113.9' })
+    await submitSolved(visitor(), sent(form.id), { ip: '203.0.113.9' })
     await runQueuedJobs(admin())
     expect(chats).toHaveLength(1)
     const embed = JSON.parse(chats[0]!.body).embeds[0]
@@ -107,7 +109,7 @@ describe('sending a form', () => {
 
   it('keeps the answers by key in one shape per kind, linked to an unconfirmed contact, and emits one event', async () => {
     const form = await published()
-    expect(await submitForm(visitor(), sent(form.id), { ip: '203.0.113.9' })).toEqual({ ok: true })
+    expect(await submitSolved(visitor(), sent(form.id), { ip: '203.0.113.9' })).toEqual({ ok: true })
     const [row] = await test.db.select({ row: formsSubmissions, email: contactEmail(formsSubmissions.contactId) }).from(formsSubmissions)
     expect(row!.row.answers).toEqual([
       { key: 'naam', kind: 'text', role: 'name', label: 'Naam', value: 'Ann de Vries', choice: null },
@@ -143,7 +145,7 @@ describe('sending a form', () => {
 
   it('stores a JSON Schema per published version, which the answers it took pass', async () => {
     const form = await published()
-    await submitForm(visitor(), sent(form.id), { ip: null })
+    await submitSolved(visitor(), sent(form.id), { ip: null })
     const [contract] = await test.db.select().from(formsContracts).where(eq(formsContracts.formId, form.id))
     expect(contract).toMatchObject({ versionId: form.meta.publishedVersionId, key: 'contact', fields: [{ key: 'naam', kind: 'text' }, { key: 'e-mail', kind: 'email' }, { key: 'fiets', kind: 'radio', choices: ['e-bike', 'stadsfiets'] }, { key: 'aantal', kind: 'number' }, { key: 'terugbellen', kind: 'checkbox' }] })
     const [event] = (await test.db.select().from(tables.events)).filter(row => row.source === 'forms')
@@ -153,9 +155,67 @@ describe('sending a form', () => {
     expect(schema.safeParse([{ key: 'fiets', kind: 'radio', role: null, value: 'bakfiets' }]).success).toBe(false)
   })
 
+  it('takes a form only with a proof-of-work answer of this instance, each answer once (ALTCHA)', async () => {
+    const form = await published()
+    const stored = async () => (await test.db.select().from(formsSubmissions)).length
+    // Without an answer, or with one made up, it pretends to take it and keeps nothing.
+    expect(await submitForm(visitor(), sent(form.id), { ip: null })).toEqual({ ok: true })
+    const fake = btoa(JSON.stringify({ algorithm: 'SHA-256', challenge: 'ab', number: 1, salt: 'x', signature: 'cd' }))
+    expect(await submitForm(visitor(), { ...sent(form.id), altcha: fake }, { ip: null })).toEqual({ ok: true })
+    expect(await stored()).toBe(0)
+    const answer = await solvedChallenge(visitor())
+    await submitForm(visitor(), { ...sent(form.id), altcha: answer }, { ip: null })
+    expect(await stored()).toBe(1)
+    // The same answer again is a replay: kept once.
+    expect(await submitForm(visitor(), { ...sent(form.id), altcha: answer }, { ip: null })).toEqual({ ok: true })
+    expect(await stored()).toBe(1)
+  })
+
+  it('sends the sender a confirmation when the form asks: a copy cut to a preview, nothing clickable, and a link that confirms the address once', async () => {
+    // A confirmation needs a field with the purpose email.
+    const noAddress = await createEntry(admin(), 'forms-forms', { data: { ...CONTACT, key: 'zonder', confirm: true, fields: CONTACT.fields.filter(field => field.role !== 'email') } })
+    await expect(publishEntry(admin(), 'forms-forms', noAddress.id, {})).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'data.confirm' }] })
+    const form = await published({ confirm: true, notify: '', fields: [...CONTACT.fields, { label: 'Bericht', kind: 'textarea', key: 'bericht' }] })
+    const long = `Kijk op https://spam.example/winst of www.spam.example ${'x'.repeat(300)}`
+    await submitSolved(visitor(), sent(form.id, { bericht: long }), { ip: '203.0.113.9' })
+    await expect.poll(() => mail.length).toBe(1)
+    expect(mail[0]).toMatchObject({ to: ['Ann@Example.org'], subject: 'We hebben je bericht ontvangen: Contact' })
+    const text = mail[0]!.text!
+    expect(text).toContain('Ann de Vries')
+    expect(text).toContain('https[:]//spam[.]example/winst of www[.]spam[.]example')
+    expect(text).not.toContain('x'.repeat(250))
+    // The link confirms the contact; the next confirmation has none.
+    const link = /(https?:\/\/\S+)/.exec(text.split('Open deze link')[1] ?? '')?.[1]
+    expect(link).toBeTruthy()
+    expect(await followLink(visitor(), link!)).toMatchObject({ status: 'closed', title: 'Je adres is bevestigd' })
+    const [contact] = await test.db.select().from(tables.contacts)
+    expect(contact!.confirmedAt).not.toBeNull()
+    await submitSolved(visitor(), sent(form.id), { ip: '203.0.113.10' })
+    await expect.poll(() => mail.length).toBe(2)
+    expect(mail[1]!.text).not.toContain('Open deze link')
+  })
+
+  it('sends at most about three confirmations an hour per visitor and per address', async () => {
+    const form = await published({ confirm: true, notify: '' })
+    for (let at = 0; at < CONFIRMATIONS_PER_HOUR + 2; at++) {
+      await submitSolved(visitor(), sent(form.id, { 'e-mail': `ann${at}@example.org` }), { ip: '203.0.113.20' })
+      await expect.poll(() => mail.length).toBe(Math.min(at + 1, CONFIRMATIONS_PER_HOUR))
+    }
+    // Other visitors, but one address: three confirmations, then none.
+    for (let at = 0; at < CONFIRMATIONS_PER_HOUR + 1; at++) await submitSolved(visitor(), sent(form.id, { 'e-mail': 'bob@example.org' }), { ip: `203.0.113.${30 + at}` })
+    await expect.poll(() => mail.filter(message => message.to.includes('bob@example.org')).length).toBe(CONFIRMATIONS_PER_HOUR)
+    await new Promise(resolve => setTimeout(resolve, 200))
+    expect(mail.filter(message => message.to.includes('bob@example.org'))).toHaveLength(CONFIRMATIONS_PER_HOUR)
+  })
+
+  it('makes no link of what a visitor typed', () => {
+    expect(unlinked('Zie http://a.example/x, ann@example.org of spam.com.')).toBe('Zie http[:]//a[.]example/x, ann@example[.]org of spam[.]com.')
+    expect(unlinked('Versie 2.5 en v1.2.3')).toBe('Versie 2.5 en v1.2.3')
+  })
+
   it('emails the form\'s addresses the answers, a choice by its label, with the sender as the reply-to', async () => {
     const form = await published()
-    await submitForm(visitor(), sent(form.id), { ip: null })
+    await submitSolved(visitor(), sent(form.id), { ip: null })
     await expect.poll(() => mail.length).toBe(1)
     expect(mail[0]).toMatchObject({ to: ['winkel@voorbeeld.test'], replyTo: 'Ann@Example.org', subject: 'Contact via Fietsenmaker Zuid' })
     expect(mail[0]!.text).toContain('Fiets:\nE-bike')
@@ -166,7 +226,7 @@ describe('sending a form', () => {
 
   it('refuses what the form doesn\'t take, every field at once, in the page\'s language', async () => {
     const form = await published()
-    await expect(submitForm(visitor(), sent(form.id, { 'naam': '', 'e-mail': 'geen adres', 'fiets': 'bakfiets', 'aantal': 'veel', 'language': 'en' }), { ip: null })).rejects.toMatchObject({
+    await expect(submitSolved(visitor(), sent(form.id, { 'naam': '', 'e-mail': 'geen adres', 'fiets': 'bakfiets', 'aantal': 'veel', 'language': 'en' }), { ip: null })).rejects.toMatchObject({
       code: 'VALIDATION',
       issues: [
         { path: 'values.naam', message: 'Required' },
@@ -176,18 +236,18 @@ describe('sending a form', () => {
       ]
     })
     // Consent asked for: its text, in one of the form's languages.
-    await expect(submitForm(visitor(), sent(form.id, { consent: 'Iets anders' }), { ip: null })).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'consent' }] })
+    await expect(submitSolved(visitor(), sent(form.id, { consent: 'Iets anders' }), { ip: null })).rejects.toMatchObject({ code: 'VALIDATION', issues: [{ path: 'consent' }] })
     expect(await test.db.select().from(formsSubmissions)).toEqual([])
   })
 
   it('drops spam quietly and takes only published forms', async () => {
     const form = await published()
-    expect(await submitForm(visitor(), sent(form.id, { website: 'https://spam.example' }), { ip: null })).toEqual({ ok: true })
-    expect(await submitForm(visitor(), { ...sent(form.id), elapsedMs: 500 }, { ip: null })).toEqual({ ok: true })
+    expect(await submitSolved(visitor(), sent(form.id, { website: 'https://spam.example' }), { ip: null })).toEqual({ ok: true })
+    expect(await submitSolved(visitor(), { ...sent(form.id), elapsedMs: 500 }, { ip: null })).toEqual({ ok: true })
     expect(await test.db.select().from(formsSubmissions)).toEqual([])
     const draft = await createEntry(admin(), 'forms-forms', { data: { ...CONTACT, key: 'concept' } })
-    await expect(submitForm(visitor(), sent(draft.id), { ip: null })).rejects.toMatchObject({ code: 'NOT_FOUND' })
-    await expect(submitForm(visitor(), sent('00000000-0000-4000-8000-000000000000'), { ip: null })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(submitSolved(visitor(), sent(draft.id), { ip: null })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(submitSolved(visitor(), sent('00000000-0000-4000-8000-000000000000'), { ip: null })).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
 
   it('keeps keys unique, out of what every form sends, and one field per purpose (save check)', async () => {
@@ -232,8 +292,8 @@ describe('sending a form', () => {
 
   it('finds and erases a person\'s submissions through their contact', async () => {
     const form = await published()
-    await submitForm(visitor(), sent(form.id), { ip: null })
-    await submitForm(visitor(), sent(form.id, { 'e-mail': 'bob@example.org' }), { ip: null })
+    await submitSolved(visitor(), sent(form.id), { ip: null })
+    await submitSolved(visitor(), sent(form.id, { 'e-mail': 'bob@example.org' }), { ip: null })
     const found = await findPersonalData(admin(), { email: 'ann@example.org' })
     expect(found.kinds.find(kind => kind.key === 'forms.submissions')?.records).toEqual([expect.objectContaining({ email: 'ann@example.org', form: form.id })])
     await erasePersonalData(admin(), { email: 'ann@example.org' })

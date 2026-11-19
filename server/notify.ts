@@ -13,7 +13,6 @@ export const SUBMISSION: PluginEmailTemplate = {
   placeholders: [{ name: 'form', required: true }, { name: 'siteName' }, { name: 'answers', required: true }]
 }
 
-export const EMAIL_TEMPLATES = { submission: SUBMISSION }
 
 const address = z.email().max(254)
 

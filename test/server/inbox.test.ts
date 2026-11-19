@@ -9,7 +9,7 @@ import forms from '../../plugin.ts'
 import { formsForms } from '../../server/collections.generated.sql.ts'
 import { formsSubmissions } from '../../server/forms.sql.ts'
 import { countUnread, deleteSubmission, deleteSubmissions, exportSubmissions, listSubmissionForms, listSubmissions, markSubmission } from '../../server/inbox.ts'
-import { submitForm } from '../../server/submit.ts'
+import { submitSolved } from '../testing/fixtures.ts'
 
 const pluginsDir = fileURLToPath(new URL('../../..', import.meta.url))
 
@@ -47,7 +47,7 @@ describe('the inbox', () => {
   async function withSubmissions(...names: string[]) {
     const entry = await createEntry(admin(), 'forms-forms', { data: QUESTION })
     await publishEntry(admin(), 'forms-forms', entry.id, {})
-    for (const naam of names) await submitForm(test.ctx(null), { form: entry.id, naam, onderwerp: 'reparatie', nieuwsbrief: false, website: '', elapsedMs: 9000 }, { ip: null })
+    for (const naam of names) await submitSolved(test.ctx(null), { form: entry.id, naam, onderwerp: 'reparatie', nieuwsbrief: false, website: '', elapsedMs: 9000 }, { ip: null })
     return entry.id
   }
 
@@ -127,7 +127,7 @@ describe('the page a submission was sent from', () => {
     // A draft has no address on the site: a visitor can't have sent it from there.
     const draft = await createEntry(admin(), PAGES, { data: { title: 'Nog niet af', slug: 'concept', content } })
     for (const [naam, pageId] of [['Ann', contact.id], ['Bob', draft.id]] as const) {
-      await submitForm(test.ctx(null, { plugin: 'forms' }), { form: form.id, naam, onderwerp: 'vraag', website: '', elapsedMs: 9000, pageId }, { ip: null })
+      await submitSolved(test.ctx(null, { plugin: 'forms' }), { form: form.id, naam, onderwerp: 'vraag', website: '', elapsedMs: 9000, pageId }, { ip: null })
     }
     const listed = await listSubmissions(admin(), form.id, {})
     expect(listed.items.map(item => [item.answers[0]!.value, item.pageId, item.pageTitle])).toEqual([['Bob', null, null], ['Ann', contact.id, 'Contact']])

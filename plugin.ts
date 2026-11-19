@@ -6,8 +6,9 @@ import { SETTINGS_FIELDS } from './shared/settings.ts'
 import { SubmissionReceived, type FormData } from './shared/schema.ts'
 import { collectionTables } from './server/collections.generated.sql.ts'
 import { checkFormPublish, checkFormSave, keepContract } from './server/contract.ts'
-import { formsContracts, formsSubmissions } from './server/forms.sql.ts'
-import { EMAIL_TEMPLATES } from './server/notify.ts'
+import { formsChallenges, formsContracts, formsSubmissions } from './server/forms.sql.ts'
+import { SUBMISSION } from './server/notify.ts'
+import { CONFIRMATION, LINK_PURPOSES } from './server/confirmation.ts'
 import { routes } from './server/routes.ts'
 import { formsSource } from './server/sources.ts'
 import { formsTools } from './server/mcp.ts'
@@ -50,14 +51,17 @@ export default definePlugin({
   dataSources: [formsSource],
 
   db: {
-    tables: { formsSubmissions, formsContracts },
+    tables: { formsSubmissions, formsContracts, formsChallenges },
     // Its form collection's tables (`pnpm collections`), in its own migrations too.
     collectionTables,
     migrationsFolder: 'migrations'
   },
 
-  // The email to a form's addresses, which admins may edit on SHADE's Messages screen (decision 0010 point 32).
-  emailTemplates: EMAIL_TEMPLATES,
+  // The email to a form's addresses and the sender's confirmation (batch FO1), which admins may edit on SHADE's
+  // Messages screen (decision 0010 point 32).
+  emailTemplates: { submission: SUBMISSION, confirmation: CONFIRMATION },
+  // The sender's confirm-your-address link in that confirmation: SHADE's signed links (decision 0055 point 7.8).
+  links: { purposes: LINK_PURPOSES },
 
   server: { routes },
 

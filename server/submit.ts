@@ -24,6 +24,8 @@ import { keepContract } from './contract.ts'
 import { formsSubmissions } from './forms.sql.ts'
 import { notifyAddresses, sendNotification } from './notify.ts'
 import { tellChannels } from './channel.ts'
+import { challengeAnswered } from './altcha.ts'
+import { sendConfirmation } from './confirmation.ts'
 
 /** A problem with one value, as VALIDATION carries it. */
 type ValidationIssue = NonNullable<Parameters<typeof validation>[2]>[number]
@@ -106,8 +108,8 @@ export function answerOf(field: PublishedFormField, raw: unknown, issues: Valida
 /**
  * A visitor sends a form. **Public**: no permission check; these are the protection:
  * - only published forms, and only their fields (other keys are ignored), each checked against its kind;
- * - the spam check (`isSpam`: honeypot, or filled in under 3 seconds) → pretend success, store nothing; the route's
- *   rate limit per IP (`SPAM_CHECK_RATE_LIMIT`);
+ * - the spam check (`isSpam`: honeypot, or filled in under 3 seconds) and the proof-of-work (`challengeAnswered`,
+ *   ALTCHA, each answer once) → pretend success, store nothing; the route's rate limit per IP (`SPAM_CHECK_RATE_LIMIT`);
  * - a form with a consent checkbox refuses a submission without its text (VALIDATION on `consent`);
  * - only a keyed hash of the IP is kept.
  * The answer to the field with purpose `email` links the submission to a contact, unconfirmed until the person proves
@@ -117,8 +119,9 @@ export function answerOf(field: PublishedFormField, raw: unknown, issues: Valida
 export async function submitForm(ctx: ServiceContext, input: unknown, meta: { ip: string | null }): Promise<{ ok: true }> {
   const parsed = parseInput(SubmitInput, input)
   const { form, data, versionId, consents, notify } = await publishedForm(ctx, parsed.form)
-  // A bot fills the hidden field, is too fast, or leaves out the time the form was open (the site always sends it).
-  if (isSpam(parsed)) return { ok: true }
+  // A bot fills the hidden field, is too fast, or leaves out the time the form was open (the site always sends it); or
+  // it didn't do the proof-of-work, or sends one answer twice (batch FO7, ALTCHA).
+  if (isSpam(parsed) || !await challengeAnswered(ctx, parsed.altcha)) return { ok: true }
 
   const m = await messages(ctx, parsed.language ?? null)
   const issues: ValidationIssue[] = []
@@ -169,6 +172,12 @@ export async function submitForm(ctx: ServiceContext, input: unknown, meta: { ip
       await ctx.db.update(formsSubmissions).set({ notifiedAt: new Date() }).where(eq(formsSubmissions.id, row.id))
     }).catch((error: unknown) => {
       ctx.log.error(`the submission ${row.id} could not be emailed: ${error instanceof Error ? error.name : 'unknown'}`)
+    })
+  }
+  // The sender's own confirmation (batch FO1), when the form asks for it; never holds up the visitor either.
+  if (data.confirm) {
+    void sendConfirmation(ctx, form, row).catch((error: unknown) => {
+      ctx.log.error(`the confirmation of the submission ${row.id} could not be sent: ${error instanceof Error ? error.name : 'unknown'}`)
     })
   }
   return { ok: true }

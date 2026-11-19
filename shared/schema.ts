@@ -59,6 +59,8 @@ export interface FormData {
   successMessage?: string
   consent?: string | null
   notify?: string | null
+  /** Whether the sender gets a confirmation email (batch FO1). */
+  confirm?: boolean | null
 }
 
 /** One field of a published form, as the site renders it. */
@@ -104,7 +106,7 @@ export function toPublishedForm(id: string, data: FormData): PublishedForm {
 }
 
 /** Keys a field may not take: what a form sends beside its fields (`elapsedMs` and `pageId` are no keys' shape). */
-export const RESERVED_KEYS: ReadonlySet<string> = new Set(['form', 'website', 'consent', 'language'])
+export const RESERVED_KEYS: ReadonlySet<string> = new Set(['form', 'website', 'consent', 'language', 'altcha'])
 
 /**
  * What a form on a page posts (the island's `callRoute` with the form: its controls by name, beside these). Untrusted:
@@ -118,6 +120,8 @@ export const SubmitInput = z.object({
   ...SpamCheckFields,
   /** The consent checkbox's text, when the visitor ticked it (kept with the submission). */
   consent: ConsentText.optional(),
+  /** The answer to the form's proof-of-work challenge (batch FO7, ALTCHA: base64 JSON); without a good one it is dropped quietly. */
+  altcha: z.string().max(2000).optional(),
   /** The page's language, for the visitor's messages and the contact. */
   language: z.string().trim().min(2).max(35).regex(/^[a-zA-Z]{2,3}([-_][a-zA-Z0-9]{2,8})*$/).optional()
 }).catchall(z.union([z.string().max(10_000), z.boolean()]))
@@ -215,3 +219,12 @@ export type PublishedFormAnswer = z.infer<typeof PublishedFormAnswer>
 
 /** Marks a submission read or unread. */
 export const MarkInput = z.object({ read: z.boolean() })
+
+/** What `GET /challenge` answers (batch FO7): an ALTCHA challenge, signed by this instance. */
+export const ChallengeAnswer = z.object({
+  algorithm: z.string(),
+  challenge: z.string(),
+  maxnumber: z.number().int().optional(),
+  salt: z.string(),
+  signature: z.string()
+})
