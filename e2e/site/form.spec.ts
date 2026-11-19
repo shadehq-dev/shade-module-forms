@@ -25,6 +25,8 @@ test('sends the contact form by its fields\' keys from a page built with the For
   const sent = page.waitForResponse(response => response.url().endsWith('/api/v1/user/forms/submit'))
   await page.getByRole('button', { name: 'Verstuur' }).click()
   expect((await sent).status()).toBe(200)
+  // With the page it was sent from, for the inbox's "Sent from".
+  expect((await sent).request().postDataJSON()).toMatchObject({ pageId: expect.stringMatching(/^[0-9a-f-]{36}$/) })
   await expect(page.getByText('Bedankt, we antwoorden snel.')).toBeVisible()
   // Sent, with its thanks showing, the form meets WCAG 2.1 AA (decision 0016).
   await expectAccessible(page)
