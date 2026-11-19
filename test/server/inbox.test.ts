@@ -1,7 +1,10 @@
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createEntry, deleteEntry, publishEntry, type ServiceContext } from '@shadestack/plugin-sdk/server'
-import { getRetention, purgeExpired, refreshPluginSwitch, setPluginEnabled, tables, testInstance, updateEmailSettings, type TestInstance } from '@shadestack/plugin-sdk/testing'
+import { followPublicPaths, getRetention, purgeExpired, refreshPluginSwitch, setPluginEnabled, tables, testInstance, updateEmailSettings, type TestInstance } from '@shadestack/plugin-sdk/testing'
+// Pages and their addresses are the website plugin's (SHADE decision 0013): loaded beside this one for "Sent from".
+import website from '@shadestack/plugin-website'
+import { PAGES } from '@shadestack/plugin-website/collections'
 import forms from '../../plugin.ts'
 import { formsForms } from '../../server/collections.generated.sql.ts'
 import { formsSubmissions } from '../../server/forms.sql.ts'
@@ -53,10 +56,11 @@ describe('the inbox', () => {
     const listed = await listSubmissions(admin(), form, {})
     expect(listed.total).toBe(2)
     expect(listed.items.map(item => item.answers.map(answer => answer.value))).toEqual([['Bob', 'reparatie', false], ['Ann', 'reparatie', false]])
-    expect(listed.items[0]).toMatchObject({ read: false, answers: [{ key: 'naam', label: 'Naam' }, { choice: 'Reparatie' }, { kind: 'checkbox' }] })
+    expect(listed.items[0]).toMatchObject({ read: false, readAt: null, answers: [{ key: 'naam', label: 'Naam' }, { choice: 'Reparatie' }, { kind: 'checkbox' }] })
     expect(await countUnread(admin())).toEqual({ count: 2 })
     await markSubmission(admin(), form, listed.items[0]!.id, { read: true })
     expect(await countUnread(admin())).toEqual({ count: 1 })
+    expect((await listSubmissions(admin(), form, {})).items[0]).toMatchObject({ read: true, readAt: expect.any(String) })
     expect((await listSubmissions(admin(), form, { unreadOnly: 'true' })).items.map(item => item.answers[0]!.value)).toEqual(['Ann'])
     expect(await listSubmissionForms(admin())).toEqual([{ id: form, title: 'Vraag', deleted: false, total: 2, unread: 1 }])
   })
@@ -95,5 +99,37 @@ describe('the inbox', () => {
     await test.db.update(formsSubmissions).set({ createdAt: new Date(Date.now() - 400 * 86_400_000) })
     await purgeExpired(admin())
     expect(await test.db.select().from(formsSubmissions)).toEqual([])
+  })
+})
+
+// "Sent from" (batch E3c): the Form starter sends the page it is on; the inbox names it while it has an address.
+describe('the page a submission was sent from', () => {
+  let test: TestInstance
+
+  beforeAll(async () => {
+    test = await testInstance([website, forms], { pluginsDir })
+    await refreshPluginSwitch(test.db)
+    await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
+    await setPluginEnabled(admin(), 'forms', { enabled: true })
+  })
+  afterAll(() => test.close())
+
+  // The website plugin is loaded first: each context is the forms plugin's, as its routes give it.
+  const admin = (): ServiceContext => test.ctx('admin', { plugin: 'forms' })
+  const content = { version: 2, nodes: [] }
+
+  it('names a page with an address, and keeps none for a page without one', async () => {
+    const form = await createEntry(admin(), 'forms-forms', { data: QUESTION })
+    await publishEntry(admin(), 'forms-forms', form.id, {})
+    const contact = await createEntry(admin(), PAGES, { data: { title: 'Contact', slug: 'contact', content } })
+    await publishEntry(admin(), PAGES, contact.id, {})
+    await followPublicPaths(admin())
+    // A draft has no address on the site: a visitor can't have sent it from there.
+    const draft = await createEntry(admin(), PAGES, { data: { title: 'Nog niet af', slug: 'concept', content } })
+    for (const [naam, pageId] of [['Ann', contact.id], ['Bob', draft.id]] as const) {
+      await submitForm(test.ctx(null, { plugin: 'forms' }), { form: form.id, naam, onderwerp: 'vraag', website: '', elapsedMs: 9000, pageId }, { ip: null })
+    }
+    const listed = await listSubmissions(admin(), form.id, {})
+    expect(listed.items.map(item => [item.answers[0]!.value, item.pageId, item.pageTitle])).toEqual([['Bob', null, null], ['Ann', contact.id, 'Contact']])
   })
 })

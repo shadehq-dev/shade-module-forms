@@ -1,4 +1,4 @@
-import { boolean, index, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { index, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { contactReference } from '@shadestack/plugin-sdk/server'
 import type { GivenConsent } from '@shadestack/plugin-sdk/shared'
 import type { Answer } from '../shared/schema.ts'
@@ -24,8 +24,10 @@ export const formsSubmissions = pgTable('forms_submissions', {
   ipHash: text('ip_hash'),
   /** The consent the visitor gave (the checkbox's text and when), if asked. */
   consent: jsonb('consent').$type<GivenConsent>(),
-  /** Opened in the admin. */
-  read: boolean('read').notNull().default(false),
+  /** When it was marked read (opened in the admin, or by the AI's triage); null while it is new. */
+  readAt: timestamp('read_at', { withTimezone: true }),
+  /** When the notification email went to the email queue; null when the form notifies no one, or it could not go. */
+  notifiedAt: timestamp('notified_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
 }, t => [
   index('forms_submissions_form_created_idx').on(t.formId, t.createdAt),

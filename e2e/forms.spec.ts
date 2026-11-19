@@ -43,6 +43,14 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
   await row.getByRole('button', { name: 'Mark as read' }).click()
   await expect(row.getByText('New', { exact: true })).toHaveCount(0)
 
+  // Opened beside the list: every answer, and what happened to it.
+  await row.getByRole('cell').nth(1).click()
+  const detail = page.getByTestId('forms-submission-detail')
+  await expect(detail).toContainText('ann@example.test')
+  await expect(detail.getByRole('listitem').filter({ hasText: 'Received' })).toBeVisible()
+  await expect(detail.getByRole('listitem').filter({ hasText: 'Marked as read' })).toBeVisible()
+  await page.keyboard.press('Escape')
+
   await row.getByRole('button', { name: 'Delete this submission' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByText('Submission deleted').first()).toBeVisible()

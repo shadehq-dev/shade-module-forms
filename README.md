@@ -34,7 +34,7 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
   field may have a purpose (`role`, HTML's `autocomplete` names); the form has a `key` of its own. Its tables are
   generated (`server/collections.generated.sql.ts`).
 - `shared/schema.ts`: the field kinds and purposes, `toPublishedForm`, `SubmitInput` (the form's id, its fields' values
-  by key, the honeypot `website`, `elapsedMs`, the consent text and the page's language), `Answer` (`{ key, kind,
+  by key, the honeypot `website`, `elapsedMs`, the consent text, the page's language and its id), `Answer` (`{ key, kind,
   role, label, value, choice }`: one value shape per kind), `SubmissionReceived` (the event's data, without labels),
   `Submission` and the inbox's inputs.
 - `shared/actions.ts`: `forms.submissions.read` and `forms.submissions.delete` (editors have both; the AI neither),
@@ -42,7 +42,7 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `shared/settings.ts`: the setting `aiAnswers` (off by default): whether the AI's tools may read the answers.
 - `server/forms.sql.ts`: `forms_submissions` (answers as jsonb, the published version, the page's language, the
   contact through the field with purpose `email`, the page when it has an address, the IP as a keyed hash, the
-  consent, read) and `forms_contracts` (a JSON Schema of the answers per published version, with each field's key,
+  consent, when it was marked read and when its notification went to the email queue) and `forms_contracts` (a JSON Schema of the answers per published version, with each field's key,
   kind and choice keys).
 - `server/submit.ts`: `submitForm` (public): only a published form and its fields by key, each value checked against
   its kind (messages in the page's language, `locales/`); `isSpam` and `SPAM_CHECK_RATE_LIMIT`; the consent text
@@ -54,6 +54,10 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
   key keeps its kind).
 - `server/notify.ts`: the notification email (`emailTemplates.submission`, editable on SHADE's Messages screen),
   `notifyAddresses`, `answerText`.
+- `server/channel.ts`: `tellChannels`, the message to the team's chats (SHADE decision 0056, batch FO6a): kind
+  `submission` (the `channels` capability), sent in the submission's transaction to each channel an admin ticked
+  `forms.submission` for; the form's title, when it was sent and a link to it in the inbox, in the site's language
+  (`locales/`, `channels.submission.*`), never the answers.
 - `server/inbox.ts`: `listSubmissions`, `listSubmissionForms` (deleted forms with submissions too), `markSubmission`,
   `countUnread`, `deleteSubmission`, `deleteSubmissions`, `exportSubmissions` (CSV by key, formula-safe through
   `csvCell`, audited `forms.submissions.export`).
@@ -69,7 +73,8 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `server/mcp.ts`: the AI's tools (E3b), read and triage only: `forms_list`, `forms_submissions`, `forms_submission`
   (which form, when, read or not, which fields were filled in; the answers only while `aiAnswers` is on, each such read
   audited as `forms.ai.answers`, the setting read at every call) and `forms_mark_read`.
-- `admin/SubmissionsPage.vue` (the inbox, `/plugins/forms/submissions`), `admin/UnreadWidget.vue` (the dashboard
+- `admin/SubmissionsPage.vue` (the inbox, `/plugins/forms/submissions`: the list and the opened submission with its
+  history, `admin/submission-history.ts`), `admin/UnreadWidget.vue` (the dashboard
   widget), `admin/locales/`.
 
 ## The submission contract
@@ -83,14 +88,15 @@ answers, per form in the admin waits until after SHADE 0.1.0.
 
 - `test/plugin.test.ts`: the loader's checks, the CSV route `personal`, its texts in English and Dutch.
 - `test/server/submit.test.ts` (Postgres): answers by key in their kinds' shapes, the unconfirmed contact, the event,
-  the contract and its JSON Schema, the notification email, refusals in the page's language, spam and drafts, the save
+  the contract and its JSON Schema, the notification email, the message to the team's chats (never the answers), refusals in the page's language, spam and drafts, the save
   and publish checks, finding and erasing a person's submissions.
-- `test/server/inbox.test.ts` (Postgres): listing, read and unread, deleted forms, the CSV, permissions, retention.
-- `test/server/starters.test.ts`: the Form starter is a component the editor takes, sent by key.
+- `test/server/inbox.test.ts` (Postgres): listing, read and unread, deleted forms, the CSV, permissions, retention;
+  with the website plugin, "Sent from": a page with an address named, one without kept as none.
+- `test/server/starters.test.ts`: the Form starter is a component the editor takes, sent by key with the page's id.
 - `test/server/mcp.test.ts`: the AI's tools: no answers by default, the answers after an admin's opt-in with each read
   audited, hidden again after opting out, marking read.
 - `e2e/forms.spec.ts`: the inbox, the CSV from a session only, keys that follow labels until published.
-- `e2e/site/form.spec.ts`: a visitor sends the contact form from a page built with the Form starter.
+- `e2e/site/form.spec.ts`: a visitor sends the contact form from a page built with the Form starter, with that page's id.
 
 ## Releasing it
 ```

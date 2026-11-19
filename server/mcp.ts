@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { actAsPlugin, assertCan, defineMcpTool, getPluginSettings, listEntries, notFound, recordAudit, type PluginMcpTool, type PluginMcpToolSpec, type ServiceContext } from '@shadestack/plugin-sdk/server'
 import * as z from 'zod'
 import '../shared/actions.ts'
@@ -35,7 +35,7 @@ function triaged(row: Row, withAnswers: boolean) {
     id: row.id,
     formId: row.formId,
     sentAt: row.createdAt.toISOString(),
-    read: row.read,
+    read: row.readAt !== null,
     language: row.language,
     filled: row.answers.filter(answer => answer.value !== null && answer.value !== '' && answer.value !== false).map(answer => ({ key: answer.key, kind: answer.kind })),
     ...(withAnswers ? { answers: row.answers.map(({ key, kind, label, value, choice }: Answer) => ({ key, kind, label, value: choice ?? value })) } : {})
@@ -66,7 +66,7 @@ export const formsTools: PluginMcpTool[] = [
       assertCan(ctx.actor, READ)
       // The forms' names, read as the plugin: the AI holds no action on the forms themselves.
       const forms = (await listEntries(actAsPlugin(ctx), FORMS, { perPage: 100, status: 'any' })).items
-      const counts = await ctx.db.select({ formId: formsSubmissions.formId, total: count(), unread: sql<number>`count(*) filter (where not ${formsSubmissions.read})`.mapWith(Number) })
+      const counts = await ctx.db.select({ formId: formsSubmissions.formId, total: count(), unread: sql<number>`count(*) filter (where ${formsSubmissions.readAt} is null)`.mapWith(Number) })
         .from(formsSubmissions).groupBy(formsSubmissions.formId)
       const byForm = new Map(counts.map(row => [row.formId, row]))
       return {
@@ -81,7 +81,7 @@ export const formsTools: PluginMcpTool[] = [
     input: z.object({ form: FormId, unreadOnly: z.boolean().optional().describe('Only those not read yet'), page: z.number().int().min(1).optional() }),
     handler: async (ctx, input) => {
       assertCan(ctx.actor, READ)
-      const where = input.unreadOnly ? and(eq(formsSubmissions.formId, input.form), eq(formsSubmissions.read, false)) : eq(formsSubmissions.formId, input.form)
+      const where = input.unreadOnly ? and(eq(formsSubmissions.formId, input.form), isNull(formsSubmissions.readAt)) : eq(formsSubmissions.formId, input.form)
       const rows = await ctx.db.select().from(formsSubmissions).where(where).orderBy(desc(formsSubmissions.createdAt), desc(formsSubmissions.id)).limit(50).offset(((input.page ?? 1) - 1) * 50)
       const withAnswers = await answersAllowed(ctx)
       if (withAnswers) await auditAnswers(ctx, rows)
@@ -109,7 +109,7 @@ export const formsTools: PluginMcpTool[] = [
     input: z.object({ submissions: z.array(SubmissionId).min(1).max(50), read: z.boolean().default(true) }),
     handler: async (ctx, input) => {
       assertCan(ctx.actor, TRIAGE)
-      const marked = await ctx.db.update(formsSubmissions).set({ read: input.read }).where(inArray(formsSubmissions.id, input.submissions)).returning({ id: formsSubmissions.id })
+      const marked = await ctx.db.update(formsSubmissions).set({ readAt: input.read ? new Date() : null }).where(inArray(formsSubmissions.id, input.submissions)).returning({ id: formsSubmissions.id })
       return { marked: marked.length }
     }
   })

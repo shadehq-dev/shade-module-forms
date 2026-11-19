@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm'
 import {
   actAsPlugin,
   emit,
@@ -22,6 +23,7 @@ import { SubmitInput, toPublishedForm, type Answer, type FormData, type Publishe
 import { keepContract } from './contract.ts'
 import { formsSubmissions } from './forms.sql.ts'
 import { notifyAddresses, sendNotification } from './notify.ts'
+import { tellChannels } from './channel.ts'
 
 /** A problem with one value, as VALIDATION carries it. */
 type ValidationIssue = NonNullable<Parameters<typeof validation>[2]>[number]
@@ -156,12 +158,16 @@ export async function submitForm(ctx: ServiceContext, input: unknown, meta: { ip
       answers: answers.map(({ key, kind, role, value }) => ({ key, kind, role, value })),
       consent: inserted!.consent ?? null
     })
+    // The team's chats hear that it came in, with a link to it, never the answers (SHADE decision 0056).
+    await tellChannels(inTx, form, inserted!.createdAt)
     return inserted!
   })
 
   // Not awaited: a slow or unreachable mail server never holds up the visitor (the email queue tries a failed send again).
   if (notify.length) {
-    void sendNotification(ctx, form, row.answers, notify).catch((error: unknown) => {
+    void sendNotification(ctx, form, row.answers, notify).then(async () => {
+      await ctx.db.update(formsSubmissions).set({ notifiedAt: new Date() }).where(eq(formsSubmissions.id, row.id))
+    }).catch((error: unknown) => {
       ctx.log.error(`the submission ${row.id} could not be emailed: ${error instanceof Error ? error.name : 'unknown'}`)
     })
   }

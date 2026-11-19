@@ -120,7 +120,8 @@ const form = {
                 busy: t('starters.form.outcomes.busy'),
                 failed: t('starters.form.outcomes.failed')
               })
-            ], undefined, [on('submit', route('POST', '/submit', { form: true, status: 'sent' }))])
+              // The page it is on, for the inbox's "Sent from" (kept only when the page has an address on the site).
+            ], undefined, [on('submit', route('POST', '/submit', { form: true, body: { pageId: path('page', 'id') }, status: 'sent' }))])
           ])
         ])]
       }]
