@@ -1,4 +1,4 @@
-import type { Submission } from '../shared/schema'
+import type { Submission } from '../shared/schema.ts'
 
 /**
  * What happened to a submission, for the inbox's `Timeline` (admin patterns, AP4): received, the notification email
