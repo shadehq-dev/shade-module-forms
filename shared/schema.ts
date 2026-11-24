@@ -125,7 +125,6 @@ export const SubmitInput = z.object({
   /** The page's language, for the visitor's messages and the contact. */
   language: z.string().trim().min(2).max(35).regex(/^[a-zA-Z]{2,3}([-_][a-zA-Z0-9]{2,8})*$/).optional()
 }).catchall(z.union([z.string().max(10_000), z.boolean()]))
-export type SubmitInput = z.input<typeof SubmitInput>
 
 /**
  * One answer, in the form's order: the field's key, kind and purpose, and its value in one shape per kind: text a
@@ -155,7 +154,6 @@ export const SubmissionReceived = z.object({
   answers: z.array(Answer.omit({ label: true, choice: true })),
   consent: GivenConsent.nullable()
 })
-export type SubmissionReceived = z.infer<typeof SubmissionReceived>
 
 /** A submission in the admin's inbox. */
 export const Submission = z.object({
