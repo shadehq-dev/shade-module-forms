@@ -92,17 +92,15 @@ const fieldColumns = computed(() => {
   return [...seen].map(([key, label]) => ({ key, label }))
 })
 
-async function remove(submission: Submission) {
-  const ok = await confirm({ title: t('forms.submissions.delete.title'), description: t('forms.submissions.delete.description'), confirmLabel: t('forms.submissions.delete.confirm'), danger: true })
-  if (!ok) return
-  try {
+const { run: remove } = useConfirmedAction<Submission>({
+  confirm: () => ({ title: t('forms.submissions.delete.title'), description: t('forms.submissions.delete.description'), confirmLabel: t('forms.submissions.delete.confirm'), danger: true }),
+  request: async (submission) => {
     await $fetch(`${API}/forms/${formId.value}/submissions/${submission.id}`, { method: 'DELETE' })
-    toast.add({ title: t('forms.submissions.delete.done'), color: 'success' })
-    await refresh()
-  } catch (error) {
-    toast.add({ title: t('forms.submissions.delete.failed'), description: apiErrorMessage(error), color: 'error' })
-  }
-}
+  },
+  done: () => t('forms.submissions.delete.done'),
+  failed: () => t('forms.submissions.delete.failed'),
+  refresh
+})
 
 /** Marks a submission read or unread. */
 async function mark(submission: Submission, read: boolean) {
