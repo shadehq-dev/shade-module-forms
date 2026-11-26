@@ -2,7 +2,7 @@ import * as z from 'zod'
 import { ConsentText, GivenConsent, SpamCheckFields } from '@shadestack/plugin-sdk/shared'
 
 /*
- * The forms' shapes (SHADE decision 0049 point 3; shade-workspace: plans/forms-next-2026-11-17.md, "The submission
+ * The forms' shapes (SHADE decision 0002 point 3; shade-workspace: plans/forms-next-2026-11-17.md, "The submission
  * contract"): the field kinds, their purposes, what a visitor sends, and what a submission is, in the admin and in the
  * event `forms.submission.received`.
  */
@@ -143,7 +143,7 @@ export const Answer = z.object({
 export type Answer = z.infer<typeof Answer>
 
 /**
- * The event `forms.submission.received` (SHADE decision 0053 point 2): one event for every form, with the form's key
+ * The event `forms.submission.received` (SHADE decision 0012 point 24): one event for every form, with the form's key
  * and version, so a subscriber filters on `form.key` and checks the answers against that version's contract (its
  * JSON Schema, `GET /contracts/:version`). Answers without their labels: a subscriber reads them by key and purpose.
  */

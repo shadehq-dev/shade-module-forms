@@ -7,7 +7,7 @@ import { answerText } from './notify.ts'
 /*
  * The sender's confirmation (batch FO1; Dimitri, 18 November 2026): when a form asks for it, the address the sender
  * typed gets one email with a copy of what they sent, and, while that address is not confirmed yet, SHADE's link to
- * confirm it (decision 0053 point 6, EB3's signed links). Only after the spam check and the proof-of-work passed, at
+ * confirm it (decision 0002 point 24, EB3's signed links). Only after the spam check and the proof-of-work passed, at
  * most `CONFIRMATIONS_PER_HOUR` an hour per visitor and per address, so the form can't be used to send mail to
  * strangers; free text is cut to a preview and no link in it can be clicked. Never marketing. Its wording is an email
  * an admin may edit on SHADE's Messages screen (`forms.confirmation`); its texts are `emails.confirmation.…`.
@@ -93,7 +93,7 @@ async function confirmView(ctx: ServiceContext, done: boolean): Promise<LinkView
 
 /**
  * The confirm-your-address link (manifest part `links`): it names the contact, so using it confirms the address
- * (decision 0053 point 6.3); nothing else changes.
+ * (decision 0002 point 24.3); nothing else changes.
  */
 export const LINK_PURPOSES: NonNullable<PluginLinks['purposes']> = {
   [CONFIRM_PURPOSE]: {

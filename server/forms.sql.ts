@@ -16,7 +16,7 @@ export const formsSubmissions = pgTable('forms_submissions', {
   answers: jsonb('answers').$type<Answer[]>().notNull(),
   /** The page's language. */
   language: text('language'),
-  /** The person, through the field with purpose `email` (SHADE decision 0053 point 6): unconfirmed until they prove it. */
+  /** The person, through the field with purpose `email` (SHADE decision 0002 point 24): unconfirmed until they prove it. */
   contactId: contactReference('contact_id'),
   /** The page the form was on, if it is published on the site. */
   pageId: uuid('page_id'),

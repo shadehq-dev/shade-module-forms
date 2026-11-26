@@ -22,7 +22,7 @@ import { formsSubmissions } from './forms.sql.ts'
 import { FORMS } from './submit.ts'
 
 /*
- * The inbox (SHADE decision 0049 point 3, moved from core with the forms): each form's submissions, newest first, read
+ * The inbox (SHADE decision 0002 point 3, moved from core with the forms): each form's submissions, newest first, read
  * and unread, deleted one at a time or all at once, and taken as CSV (the plugin's actions `forms.submissions.read` and
  * `.delete`; the forms themselves are listed with the collection's own read action, which editors have).
  */

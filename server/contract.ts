@@ -75,7 +75,7 @@ export const checkFormSave: SaveCheck = async (_tx, entry) => {
     if (field.key) {
       if (RESERVED_KEYS.has(field.key)) issues.push({ path: `fields.${at}.key`, message: 'This key is taken by what every form sends: choose another' })
       // The page names each control by its key: never one of the form's or the page's own (DOM clobbering), which the
-      // renderer would leave out (SHADE decision 0014).
+      // renderer would leave out (SHADE decision 0015).
       else if (!isBoundNameAllowed(field.key)) issues.push({ path: `fields.${at}.key`, message: 'This key is a name the page or the form already uses: choose another (such as action-field)' })
       if (keys.has(field.key)) issues.push({ path: `fields.${at}.key`, message: 'Another field has this key' })
       keys.add(field.key)

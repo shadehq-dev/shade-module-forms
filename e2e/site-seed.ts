@@ -3,7 +3,7 @@ import { createEntry, publishEntry, type ServiceContext } from '@shadestack/plug
 /**
  * The site tests' content (SHADE's site-server.ts runs it once the API has loaded this package; the plugin is on): a
  * published contact form, which the website plugin's site seed then puts on a page of its own with the Form starter
- * (`/forms-form-contact`, SHADE decision 0053 point 4: a starter with a pick, added once per form).
+ * (`/forms-form-contact`, SHADE decision 0012 point 26: a starter with a pick, added once per form).
  */
 export async function seedSite(ctx: ServiceContext): Promise<void> {
   const form = await createEntry(ctx, 'forms-forms', { data: {

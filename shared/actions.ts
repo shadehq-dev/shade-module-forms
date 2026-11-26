@@ -1,5 +1,5 @@
 /**
- * The plugin's permission names, each with its classes (decision 0050; none of them has any), registered at runtime by
+ * The plugin's permission names, each with its classes (decision 0010; none of them has any), registered at runtime by
  * the loader (manifest `permissions`). Building forms is the `forms-forms` collection's own actions; reading and
  * deleting what visitors sent is these, so a team member may handle the inbox without changing the forms.
  */

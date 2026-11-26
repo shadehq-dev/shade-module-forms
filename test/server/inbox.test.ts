@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createEntry, deleteEntry, publishEntry, type ServiceContext } from '@shadestack/plugin-sdk/server'
 import { followPublicPaths, getRetention, purgeExpired, refreshPluginSwitch, setPluginEnabled, tables, testInstance, updateEmailSettings, type TestInstance } from '@shadestack/plugin-sdk/testing'
-// Pages and their addresses are the website plugin's (SHADE decision 0013): loaded beside this one for "Sent from".
+// Pages and their addresses are the website plugin's (SHADE decision 0012): loaded beside this one for "Sent from".
 import website from '@shadestack/plugin-website'
 import { PAGES } from '@shadestack/plugin-website/collections'
 import forms from '../../plugin.ts'

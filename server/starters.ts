@@ -3,7 +3,7 @@ import { bound, call, each, el, formula, introHead, kw, labelledField, literal, 
 import { FORMS_SOURCE } from './sources.ts'
 
 /*
- * The Form starter this plugin gives the website editor (SHADE decisions 0009 and 0053 point 4): an admin adds it once
+ * The Form starter this plugin gives the website editor (SHADE decisions 0012 and 0012 point 26): an admin adds it once
  * per form, picked from the published forms (`pick`); the website plugin fills the chosen form into its `form`
  * property, a data source (`forms.forms` with that form), so the page shows the form as it is published in the page's
  * language and the fields are drawn on the server, without scripts. Sending posts the form's controls by field key to

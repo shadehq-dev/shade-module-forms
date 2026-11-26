@@ -4,7 +4,7 @@ import type { Answer, PublishedForm } from '../shared/schema.ts'
 
 /*
  * The email to the addresses a form notifies (its `notify` field): the answers, with the sender's address as the
- * reply-to. Its wording is an email an admin may edit on SHADE's Messages screen (SHADE decision 0010 point 32), in the
+ * reply-to. Its wording is an email an admin may edit on SHADE's Messages screen (SHADE decision 0013 point 25), in the
  * Plugins group under `forms.submission`; its texts are `emails.submission.…` in `locales/`.
  */
 

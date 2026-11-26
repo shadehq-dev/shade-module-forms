@@ -9,7 +9,7 @@ import { submissionHistory } from './submission-history'
  * submissions are marked, can be shown alone, marked read or unread, and answered by email (the answer with purpose
  * `email`, else the first that is an address). Opening one shows it beside the list (a sheet on a phone) with every
  * answer and what happened to it, and marks it read. The selector lists every form, and deleted forms that still have
- * submissions: those can be read, downloaded and deleted all at once. Built from the admin patterns (decision 0009
+ * submissions: those can be read, downloaded and deleted all at once. Built from the admin patterns (decision 0012
  * point 16): `PageHeader`, `ListDetail`, `StatusBadge`, `KeyValue` and `Timeline`.
  */
 const READ = 'forms.submissions.read'

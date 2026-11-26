@@ -8,7 +8,7 @@ describe('forms manifest', () => {
     expect(() => validatePlugin(forms)).not.toThrow()
   })
 
-  it('takes the CSV of submissions from a signed-in session only, never a token (decision 0006 point 12)', () => {
+  it('takes the CSV of submissions from a signed-in session only, never a token (decision 0010 point 14)', () => {
     const csv = forms.server?.routes?.find(route => route.path === '/forms/:id/submissions.csv')
     expect(csv).toMatchObject({ method: 'GET', personal: true })
     expect(csv?.auth ?? 'session').toBe('session')

@@ -76,7 +76,7 @@ describe('sending a form', () => {
   const admin = (): ServiceContext => test.ctx('admin')
   const visitor = (): ServiceContext => test.ctx(null)
 
-  /** What the team's chats got (SHADE decision 0056): the stand-in network's requests. */
+  /** What the team's chats got (SHADE decision 0013): the stand-in network's requests. */
   const chats: { url: string, body: string }[] = []
   beforeAll(() => setChannelSeams({
     resolve: async () => ['8.8.8.8'],
