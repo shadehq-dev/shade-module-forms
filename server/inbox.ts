@@ -3,6 +3,7 @@ import {
   actAsPlugin,
   assertCan,
   csvCell,
+  inTransaction,
   languagesOf,
   listEntries,
   notFound,
@@ -190,6 +191,6 @@ export async function exportSubmissions(ctx: ServiceContext, formId: string): Pr
       return !answer || answer.value === null ? '' : typeof answer.value === 'boolean' ? (answer.value ? 'yes' : 'no') : String(answer.value)
     })].map(csvCell).join(',')}\r\n`
   }
-  await recordAudit(ctx.db, ctx, { action: 'forms.submissions.export', targetType: 'form', targetId: form, summary: `Exported ${rows} submission(s) of a form as CSV`, meta: { count: rows } })
+  await inTransaction(ctx, inTx => recordAudit(inTx.db, ctx, { action: 'forms.submissions.export', targetType: 'form', targetId: form, summary: `Exported ${rows} submission(s) of a form as CSV`, meta: { count: rows } }))
   return csv
 }
