@@ -31,7 +31,7 @@ import { sendConfirmation } from './confirmation.ts'
 type ValidationIssue = NonNullable<Parameters<typeof validation>[2]>[number]
 
 /*
- * What visitors send (SHADE decision 0049 point 3, the forms plugin): only a published form, only its fields by key,
+ * What visitors send (SHADE decision 0002 point 3, the forms plugin): only a published form, only its fields by key,
  * each value in its kind's one shape. Spam is dropped quietly; the IP is kept only as a keyed hash.
  */
 
@@ -113,7 +113,7 @@ export function answerOf(field: PublishedFormField, raw: unknown, issues: Valida
  * - a form with a consent checkbox refuses a submission without its text (VALIDATION on `consent`);
  * - only a keyed hash of the IP is kept.
  * The answer to the field with purpose `email` links the submission to a contact, unconfirmed until the person proves
- * the address (SHADE decision 0053 point 6). In the same transaction it emits `forms.submission.received`; the form's
+ * the address (SHADE decision 0002 point 24). In the same transaction it emits `forms.submission.received`; the form's
  * addresses are emailed after the answer, which never waits for a mail server.
  */
 export async function submitForm(ctx: ServiceContext, input: unknown, meta: { ip: string | null }): Promise<{ ok: true }> {
@@ -161,7 +161,7 @@ export async function submitForm(ctx: ServiceContext, input: unknown, meta: { ip
       answers: answers.map(({ key, kind, role, value }) => ({ key, kind, role, value })),
       consent: inserted!.consent ?? null
     })
-    // The team's chats hear that it came in, with a link to it, never the answers (SHADE decision 0056).
+    // The team's chats hear that it came in, with a link to it, never the answers (SHADE decision 0013).
     await tellChannels(inTx, form, inserted!.createdAt)
     return inserted!
   })

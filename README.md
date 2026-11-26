@@ -4,7 +4,7 @@
 
 A SHADE plugin (`forms`): editors build forms, a page shows one, and what visitors send is kept in an inbox in the
 admin and emailed to the form's addresses. Every submission is the event `forms.submission.received`, its answers by
-field key and purpose, for any plugin that acts on it. Forms were part of SHADE's core until SHADE decision 0049 point 3
+field key and purpose, for any plugin that acts on it. Forms were part of SHADE's core until SHADE decision 0002 point 3
 moved them here. It uses SHADE only through `@shadestack/plugin-sdk`, and works with SHADE `^0.1.0`.
 
 ## Working on it
@@ -64,7 +64,7 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
   key keeps its kind).
 - `server/notify.ts`: the notification email (`emailTemplates.submission`, editable on SHADE's Messages screen),
   `notifyAddresses`, `answerText`.
-- `server/channel.ts`: `tellChannels`, the message to the team's chats (SHADE decision 0056, batch FO6a): kind
+- `server/channel.ts`: `tellChannels`, the message to the team's chats (SHADE decision 0013, batch FO6a): kind
   `submission` (the `channels` capability), sent in the submission's transaction to each channel an admin ticked
   `forms.submission` for; the form's title, when it was sent and a link to it in the inbox, in the site's language
   (`locales/`, `channels.submission.*`), never the answers.
@@ -79,7 +79,7 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
   signed-in session only, never a token.
 - `server/sources.ts`: the data source `forms.forms` (published forms with their fields, or one by `form`) and
   `publishedFormByKey` (the public route's).
-- `server/starters.ts`: the Form starter for the website editor, with a pick (SHADE decision 0053 point 4): added
+- `server/starters.ts`: the Form starter for the website editor, with a pick (SHADE decision 0012 point 26): added
   once per form, its `form` property the chosen form in `forms.forms`; its fields drawn from the source, each control
   named by its key with its purpose as `autocomplete`; sent with `callRoute` and `form: true`.
 - `server/mcp.ts`: the AI's tools (E3b), read and triage only: `forms_list`, `forms_submissions`, `forms_submission`

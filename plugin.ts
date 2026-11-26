@@ -20,7 +20,7 @@ export { forms } from './shared/collections.ts'
 
 /**
  * Forms: editors build forms, a page shows one, and what visitors send is kept in an inbox in the admin and emailed to
- * the form's addresses (SHADE decision 0049 point 3: forms are a plugin, no longer part of core). Every submission is
+ * the form's addresses (SHADE decision 0002 point 3: forms are a plugin, no longer part of core). Every submission is
  * the event `forms.submission.received`, with its answers by field key and purpose, for any plugin that acts on it.
  */
 export default definePlugin({
@@ -28,15 +28,15 @@ export default definePlugin({
   version: '0.1.0',
   shade: '^0.1.0',
   description: 'Forms editors build, sent from the site, kept in an inbox in the admin.',
-  // What the plugin's own actor reads (decision 0008): its forms, to check what visitors send and show them on pages.
+  // What the plugin's own actor reads (decision 0011): its forms, to check what visitors send and show them on pages.
   uses: [`collections.${FORMS}.read`],
 
-  // What it may do (SHADE decision 0008): its public route (the site's forms) and admin routes, notifications by email,
+  // What it may do (SHADE decision 0011): its public route (the site's forms) and admin routes, notifications by email,
   // the submissions' personal data, its dashboard widget, and hearing its forms published (subscribe). Its submissions
   // refer to contacts, which the consent screen lists under accounts; optional, as visitors send forms without an account.
   capabilities: { http: {}, email: {}, personalData: {}, accounts: { need: 'optional' }, adminPlaces: {}, subscribe: {}, channels: { kinds: { submission: 'A form was sent: which form, when, and a link to it in the inbox (never the answers)' } } },
 
-  // One event for every form (SHADE decision 0053 point 2): a subscriber filters on `form.key`. Not sent out as a
+  // One event for every form (SHADE decision 0012 point 24): a subscriber filters on `form.key`. Not sent out as a
   // webhook yet: which forms' answers may leave is chosen per form, after 0.1.0.
   emits: {
     'submission.received': { description: 'A visitor sent a form: its answers by field key and purpose', data: SubmissionReceived, personal: true }
@@ -58,9 +58,9 @@ export default definePlugin({
   },
 
   // The email to a form's addresses and the sender's confirmation (batch FO1), which admins may edit on SHADE's
-  // Messages screen (decision 0010 point 32).
+  // Messages screen (decision 0013 point 25).
   emailTemplates: { submission: SUBMISSION, confirmation: CONFIRMATION },
-  // The sender's confirm-your-address link in that confirmation: SHADE's signed links (decision 0055 point 7.8).
+  // The sender's confirm-your-address link in that confirmation: SHADE's signed links (decision 0002 point 21.8).
   links: { purposes: LINK_PURPOSES },
 
   server: { routes },
@@ -73,7 +73,7 @@ export default definePlugin({
     }
   },
 
-  // The Form starter it gives the website editor (SHADE decision 0053 point 4): picked per form, only while the website
+  // The Form starter it gives the website editor (SHADE decision 0012 point 26): picked per form, only while the website
   // plugin is installed and on; a site on another frontend posts to the same route.
   contributes: { website: { starters: STARTERS } },
 
@@ -100,7 +100,7 @@ export default definePlugin({
     grants: { editor: ['forms.submissions.read', 'forms.submissions.delete'], ai: ['forms.ai.read', 'forms.ai.triage'] }
   },
 
-  // A year by default, 30 days at least (decision 0018).
+  // A year by default, 30 days at least (decision 0017).
   retention: [
     {
       key: 'submissions',
@@ -111,7 +111,7 @@ export default definePlugin({
     }
   ],
 
-  // What a person can ask to see or have deleted (decision 0018), by their contacts (SHADE decision 0053 point 6): the
+  // What a person can ask to see or have deleted (decision 0017), by their contacts (SHADE decision 0002 point 24): the
   // submissions linked to them through the field with purpose `email`.
   personalData: [
     {

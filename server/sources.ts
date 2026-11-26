@@ -3,8 +3,8 @@ import { toPublishedForm, type FormData, type PublishedFormAnswer } from '../sha
 import { FORMS } from './submit.ts'
 
 /*
- * The published forms as a data source (SHADE decision 0005): what the Form starter shows, in the page's language, and
- * what any other frontend binds the same way (SHADE decision 0053 point 4: a plugin that offers a pick offers its data
+ * The published forms as a data source (SHADE decision 0008): what the Form starter shows, in the page's language, and
+ * what any other frontend binds the same way (SHADE decision 0012 point 26: a plugin that offers a pick offers its data
  * source too). With `form` set, only that form; without it, every published form, by title (the starter's pick).
  */
 

@@ -2,7 +2,7 @@ import { messages, readSiteSettings, sendChannelMessage, type ServiceContext } f
 import type { PublishedForm } from '../shared/schema.ts'
 
 /*
- * The team's chats (SHADE decision 0056, batch FO6a): a submission tells each channel an admin ticked `forms.submission`
+ * The team's chats (SHADE decision 0013, batch FO6a): a submission tells each channel an admin ticked `forms.submission`
  * for that a form was sent, with when and a link to it in the inbox. Never the answers: they are visitors' personal
  * data, and a chat keeps them out of SHADE's reach. In the site's language; its texts are `channels.submission.…` in
  * `locales/`.

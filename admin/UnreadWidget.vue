@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * New form submissions on the dashboard (decision 0009 point 22): those nobody opened yet, the same count as the
+ * New form submissions on the dashboard (decision 0012 point 22): those nobody opened yet, the same count as the
  * sidebar's badge, and the way to the inbox. It was core's dashboard count before forms became a plugin.
  */
 const { t } = useI18n()
