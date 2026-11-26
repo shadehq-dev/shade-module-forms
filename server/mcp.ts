@@ -1,5 +1,5 @@
 import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
-import { actAsPlugin, assertCan, defineMcpTool, getPluginSettings, listEntries, notFound, recordAudit, type PluginMcpTool, type PluginMcpToolSpec, type ServiceContext } from '@shadestack/plugin-sdk/server'
+import { actAsPlugin, assertCan, defineMcpTool, getPluginSettings, inTransaction, listEntries, notFound, recordAudit, type PluginMcpTool, type PluginMcpToolSpec, type ServiceContext } from '@shadestack/plugin-sdk/server'
 import * as z from 'zod'
 import '../shared/actions.ts'
 import type { Answer } from '../shared/schema.ts'
@@ -45,13 +45,13 @@ function triaged(row: Row, withAnswers: boolean) {
 /** Audits a read that gave the AI visitors' answers: which submissions, of which forms. */
 async function auditAnswers(ctx: ServiceContext, rows: readonly Row[]): Promise<void> {
   if (!rows.length) return
-  await recordAudit(ctx.db, ctx, {
+  await inTransaction(ctx, inTx => recordAudit(inTx.db, ctx, {
     action: 'forms.ai.answers',
     targetType: 'form-submission',
     targetId: rows.length === 1 ? rows[0]!.id : rows[0]!.formId,
     summary: `An AI tool read the answers of ${rows.length} form submission(s)`,
     meta: { submissions: rows.map(row => row.id) }
-  })
+  }))
 }
 
 const FormId = z.uuid().describe('A form\'s id (from forms_list)')
