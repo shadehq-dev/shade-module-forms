@@ -48,7 +48,15 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
 
   // New until read, counted in the sidebar, answered by email.
   await expect(row.getByText('New', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Form submissions/ })).toContainText(/\d/)
+  await expect(page.getByRole('link', { name: /Form submissions/ }).first()).toContainText(/\d/)
+  // And in the top bar's bell, which closes when its entry is chosen, this screen's too.
+  const bell = page.getByTestId('top-bar-waiting')
+  await expect(bell).toHaveAccessibleName(/^What waits: \d+$/)
+  await bell.click()
+  const waiting = page.getByRole('dialog', { name: 'What waits' })
+  await waiting.getByRole('link', { name: /Form submissions/ }).click()
+  await expect(waiting).toBeHidden()
+  await page.goto(`/plugins/forms/submissions?form=${id}`)
   await expect(row.getByRole('link', { name: 'Reply by email' })).toHaveAttribute('href', /^mailto:ann%40example\.test\?subject=Re%3A%20/)
   await row.getByRole('button', { name: 'Mark as read' }).click()
   await expect(row.getByText('New', { exact: true })).toHaveCount(0)
