@@ -69,13 +69,14 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
   `forms.submission` for; the form's title, when it was sent and a link to it in the inbox, in the site's language
   (`locales/`, `channels.submission.*`), never the answers.
 - `server/inbox.ts`: `listSubmissions`, `listSubmissionForms` (deleted forms with submissions too), `markSubmission`,
-  `countUnread`, `deleteSubmission`, `deleteSubmissions`, `exportSubmissions` (CSV by key, formula-safe through
+  `countUnread`, `unreadInbox` (the newest 20 unread, for the admin's Inbox), `deleteSubmission`, `deleteSubmissions`, `exportSubmissions` (CSV by key, formula-safe through
   `csvCell`, audited `forms.submissions.export`).
 - `server/routes.ts`: `POST /submit` (public, at `/api/v1/account/forms/submit`; dropped quietly without a good
   `altcha`), `GET /challenge` (public, a new proof-of-work challenge each time, 60 a minute per IP) and
   `GET /published/:key` (public, a
   published form by its key in `?language=`, as a frontend draws it: SHADE's lead site starter; cached a minute; never
-  where submissions are emailed), the inbox's routes at `/api/plugins/forms/*`; the CSV route is `personal`: a
+  where submissions are emailed), the inbox's routes at `/api/plugins/forms/*` (`GET /unread-count` and `GET /inbox`
+  feed the admin's Inbox as the manifest's inbox source); the CSV route is `personal`: a
   signed-in session only, never a token.
 - `server/sources.ts`: the data source `forms.forms` (published forms with their fields, or one by `form`) and
   `publishedFormByKey` (the public route's).
