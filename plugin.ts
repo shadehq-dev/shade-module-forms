@@ -83,7 +83,7 @@ export default definePlugin({
       { path: '/plugins/forms/submissions', name: 'forms-submissions', file: 'admin/SubmissionsPage.vue' }
     ],
     sidebar: [
-      { label: 'forms.sidebar', icon: 'i-lucide-inbox', to: '/plugins/forms/submissions', requires: 'forms.submissions.read', badge: '/unread-count' }
+      { label: 'forms.sidebar', icon: 'i-lucide-inbox', to: '/plugins/forms/submissions', requires: 'forms.submissions.read', badge: '/unread-count', section: 'inbox' }
     ],
     widgets: [
       { id: 'unread', label: 'forms.widgets.unread', description: 'forms.widgets.unreadDescription', file: 'admin/UnreadWidget.vue', requires: 'forms.submissions.read', size: 'small', sizes: ['small'] }

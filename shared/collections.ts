@@ -72,7 +72,7 @@ export const forms = defineCollection({
     // Batch FO1: off by default; needs a field with the purpose email, which the publish check holds it to.
     { kind: 'toggle', name: 'confirm', label: 'Send the sender a confirmation', translatable: false, help: 'An email to the address they typed, with a copy of what they sent and a link to confirm the address. At most about three an hour per visitor and per address; never marketing. Needs a field with the purpose Email.' }
   ],
-  admin: { group: 'Content', icon: 'i-lucide-clipboard-list', listColumns: ['title', 'status', 'updatedAt'], defaultSort: '-updatedAt' },
+  admin: { section: 'content', group: 'Content', icon: 'i-lucide-clipboard-list', listColumns: ['title', 'status', 'updatedAt'], defaultSort: '-updatedAt' },
   // Where submissions go is not the site's business.
   publicApi: { fields: ['title', 'key', 'fields', 'submitLabel', 'successMessage', 'consent'] }
 })
