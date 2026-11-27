@@ -8,7 +8,7 @@ import { PAGES } from '@shadestack/plugin-website/collections'
 import forms from '../../plugin.ts'
 import { formsForms } from '../../server/collections.generated.sql.ts'
 import { formsSubmissions } from '../../server/forms.sql.ts'
-import { countUnread, deleteSubmission, deleteSubmissions, exportSubmissions, listSubmissionForms, listSubmissions, markSubmission } from '../../server/inbox.ts'
+import { countUnread, deleteSubmission, deleteSubmissions, exportSubmissions, listSubmissionForms, listSubmissions, markSubmission, unreadInbox } from '../../server/inbox.ts'
 import { submitSolved } from '../testing/fixtures.ts'
 
 const pluginsDir = fileURLToPath(new URL('../../..', import.meta.url))
@@ -63,6 +63,19 @@ describe('the inbox', () => {
     expect((await listSubmissions(admin(), form, {})).items[0]).toMatchObject({ read: true, readAt: expect.any(String) })
     expect((await listSubmissions(admin(), form, { unreadOnly: 'true' })).items.map(item => item.answers[0]!.value)).toEqual(['Ann'])
     expect(await listSubmissionForms(admin())).toEqual([{ id: form, title: 'Vraag', deleted: false, total: 2, unread: 1 }])
+  })
+
+  it('lists the unread ones for SHADE\'s Inbox, newest first, each opening its form\'s submissions', async () => {
+    const form = await withSubmissions('Ann', 'Bob')
+    const { items } = await unreadInbox(admin())
+    // The form names no sender: its title, with the first answer as the line under it.
+    expect(items).toEqual([
+      { id: expect.any(String), title: 'Vraag', detail: 'Bob', at: expect.any(String), to: `/plugins/forms/submissions?form=${form}` },
+      { id: expect.any(String), title: 'Vraag', detail: 'Ann', at: expect.any(String), to: `/plugins/forms/submissions?form=${form}` }
+    ])
+    await markSubmission(admin(), form, items[0]!.id, { read: true })
+    expect((await unreadInbox(admin())).items.map(item => item.detail)).toEqual(['Ann'])
+    await expect(unreadInbox(test.ctx('ai'))).rejects.toMatchObject({ code: 'FORBIDDEN' })
   })
 
   it('keeps a deleted form\'s submissions reachable until they are deleted, all at once', async () => {

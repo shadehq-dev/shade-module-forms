@@ -2,7 +2,7 @@ import * as z from 'zod'
 import { parseInput, SPAM_CHECK_RATE_LIMIT, type PluginRoute } from '@shadestack/plugin-sdk/server'
 import { ChallengeAnswer, MarkInput, PublishedFormAnswer, SubmissionQuery, SubmitInput } from '../shared/schema.ts'
 import { newChallenge } from './altcha.ts'
-import { countUnread, deleteSubmission, deleteSubmissions, exportSubmissions, listSubmissionForms, listSubmissions, markSubmission } from './inbox.ts'
+import { countUnread, deleteSubmission, deleteSubmissions, exportSubmissions, listSubmissionForms, listSubmissions, markSubmission, unreadInbox } from './inbox.ts'
 import { publishedFormByKey } from './sources.ts'
 import { submitForm } from './submit.ts'
 
@@ -55,6 +55,13 @@ export const routes: PluginRoute[] = [
     path: '/unread-count',
     doc: { summary: 'Submissions not opened yet, over every form' },
     handler: ctx => countUnread(ctx)
+  },
+  {
+    // SHADE's Inbox lists these beside what else waits (the manifest's `admin.inbox`).
+    method: 'GET',
+    path: '/inbox',
+    doc: { summary: 'The newest submissions not opened yet, as SHADE\'s Inbox lists them' },
+    handler: ctx => unreadInbox(ctx)
   },
   {
     method: 'GET',

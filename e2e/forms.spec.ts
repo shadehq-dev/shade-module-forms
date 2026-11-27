@@ -46,16 +46,22 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
   const csv = await (await page.request.get(`/api/plugins/forms/forms/${id}/submissions.csv`)).text()
   expect(csv).toContain('Sent,Naam,E-mail')
 
-  // New until read, counted in the sidebar, answered by email.
+  // New until read, counted in the sidebar (in Content) and in its one Inbox row, answered by email.
   await expect(row.getByText('New', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Form submissions/ }).first()).toContainText(/\d/)
-  // And in the top bar's bell, which closes when its entry is chosen, this screen's too.
+  const work = page.getByTestId('work-nav')
+  await expect(work.getByRole('link', { name: /Form submissions/ })).toContainText(/\d/)
+  await expect(work.getByRole('link', { name: /^Inbox/ })).toContainText(/\d/)
+  // The top bar's bell names the source and opens the Inbox at it, closing as it goes; a row opens its form.
   const bell = page.getByTestId('top-bar-waiting')
   await expect(bell).toHaveAccessibleName(/^What waits: \d+$/)
   await bell.click()
   const waiting = page.getByRole('dialog', { name: 'What waits' })
   await waiting.getByRole('link', { name: /Form submissions/ }).click()
   await expect(waiting).toBeHidden()
+  await expect(page).toHaveURL(/\/inbox\?source=forms(%3A|:)submissions$/)
+  await expect(page.getByTestId('inbox-see-all')).toHaveAttribute('href', '/plugins/forms/submissions')
+  await page.getByTestId('inbox-list').getByRole('link', { name: /ann@example\.test/ }).first().click()
+  await expect(page).toHaveURL(new RegExp(`/plugins/forms/submissions\\?form=${id}$`))
   await page.goto(`/plugins/forms/submissions?form=${id}`)
   await expect(row.getByRole('link', { name: 'Reply by email' })).toHaveAttribute('href', /^mailto:ann%40example\.test\?subject=Re%3A%20/)
   await row.getByRole('button', { name: 'Mark as read' }).click()

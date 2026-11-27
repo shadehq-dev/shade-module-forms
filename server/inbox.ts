@@ -13,11 +13,12 @@ import {
   recordAudit,
   type DbOrTx,
   type Entry,
+  type PluginInboxItems,
   type ServiceContext
 } from '@shadestack/plugin-sdk/server'
 import * as z from 'zod'
 import '../shared/actions.ts'
-import { MarkInput, SubmissionQuery, type Submission, type SubmissionForm } from '../shared/schema.ts'
+import { MarkInput, SubmissionQuery, type Answer, type Submission, type SubmissionForm } from '../shared/schema.ts'
 import { formsSubmissions } from './forms.sql.ts'
 import { FORMS } from './submit.ts'
 
@@ -123,6 +124,47 @@ export async function countUnread(ctx: ServiceContext): Promise<{ count: number 
   assertCan(ctx.actor, READ)
   const [row] = await ctx.db.select({ value: count() }).from(formsSubmissions).where(isNull(formsSubmissions.readAt))
   return { count: row?.value ?? 0 }
+}
+
+/** Who sent it, as their answers say: a name, else an address; null when the form asks neither. */
+function senderOf(answers: readonly Answer[]): string | null {
+  const text = (role: Answer['role']) => answers.find(answer => answer.role === role && typeof answer.value === 'string' && answer.value.trim())?.value as string | undefined
+  const name = text('name') ?? [text('given-name'), text('family-name')].filter(Boolean).join(' ')
+  return name || text('email') || null
+}
+
+/** A line of the first written answer, cut short. */
+function firstLine(answers: readonly Answer[]): string | undefined {
+  const value = answers.find(answer => typeof answer.value === 'string' && answer.value.trim())?.value as string | undefined
+  const line = value?.trim().split('\n')[0]
+  return line && line.length > 80 ? `${line.slice(0, 80).trimEnd()}…` : line
+}
+
+/**
+ * The newest 20 submissions not opened yet, for SHADE's Inbox (the `admin.inbox` source): who sent each, or its form,
+ * opening the form's submissions. Permission: reading forms.
+ */
+export async function unreadInbox(ctx: ServiceContext): Promise<PluginInboxItems> {
+  assertCan(ctx.actor, READ)
+  const [rows, forms] = await Promise.all([
+    ctx.db.select().from(formsSubmissions).where(isNull(formsSubmissions.readAt)).orderBy(desc(formsSubmissions.createdAt), desc(formsSubmissions.id)).limit(20),
+    allForms(ctx)
+  ])
+  const titles = new Map(forms.map(form => [form.id, String((form.data as { title?: string }).title ?? '')]))
+  return {
+    items: rows.map((row) => {
+      const form = titles.get(row.formId) || ''
+      const sender = senderOf(row.answers)
+      const detail = sender ? form : firstLine(row.answers)
+      return {
+        id: row.id,
+        title: sender ?? (form || row.formId),
+        ...(detail ? { detail } : {}),
+        at: row.createdAt.toISOString(),
+        to: `/plugins/forms/submissions?form=${row.formId}`
+      }
+    })
+  }
 }
 
 /** Deletes one submission (a visitor's request). Permission: deleting forms. Audited. */
