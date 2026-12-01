@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { expect, test, type APIRequestContext } from '@playwright/test'
-import { setUpEmail } from '@shadestack/e2e/helpers'
+import { openSection, setUpEmail } from '@shadestack/e2e/helpers'
 
 /** Switched on: email must be set up first, as the notification needs it. */
 async function switchOn(request: APIRequestContext) {
@@ -48,9 +48,10 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
 
   // New until read, counted in the sidebar (in Content) and in its one Inbox row, answered by email.
   await expect(row.getByText('New', { exact: true })).toBeVisible()
-  const work = page.getByTestId('work-nav')
+  const work = await openSection(page, 'Content')
   await expect(work.getByRole('link', { name: /Form submissions/ })).toContainText(/\d/)
-  await expect(work.getByRole('link', { name: /^Inbox/ })).toContainText(/\d/)
+  await page.getByTestId('view-back').click()
+  await expect(page.getByTestId('work-nav').getByRole('link', { name: /^Inbox/ })).toContainText(/\d/)
   // The top bar's bell names the source and opens the Inbox at it, closing as it goes; a row opens its form.
   const bell = page.getByTestId('top-bar-waiting')
   await expect(bell).toHaveAccessibleName(/^What waits: \d+$/)
