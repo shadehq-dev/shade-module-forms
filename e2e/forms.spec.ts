@@ -51,6 +51,8 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
   const work = await openSection(page, 'Content')
   await expect(work.getByRole('link', { name: /Form submissions/ })).toContainText(/\d/)
   await page.getByTestId('view-back').click()
+  // Content's row shows a dot, with no number, and says that something waits inside it.
+  await expect(page.getByTestId('work-nav').getByRole('button', { name: 'Content', exact: true })).toHaveAccessibleDescription('Something is waiting inside')
   await expect(page.getByTestId('work-nav').getByRole('link', { name: /^Inbox/ })).toContainText(/\d/)
   // The top bar's bell names the source and opens the Inbox at it, closing as it goes; a row opens its form.
   const bell = page.getByTestId('top-bar-waiting')
