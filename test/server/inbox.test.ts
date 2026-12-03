@@ -33,10 +33,10 @@ describe('the inbox', () => {
   })
   afterAll(() => test.close())
   beforeEach(async () => {
-    await test.db.delete(formsSubmissions)
-    await test.db.delete(formsForms)
-    await test.db.delete(tables.plugins)
-    await refreshPluginSwitch(test.db)
+    await test.owner.delete(formsSubmissions)
+    await test.owner.delete(formsForms)
+    await test.owner.delete(tables.plugins)
+    await refreshPluginSwitch(test.owner)
     // Its notification email needs email set up before it can be switched on.
     await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
     await setPluginEnabled(admin(), 'forms', { enabled: true })
@@ -92,7 +92,7 @@ describe('the inbox', () => {
     const lines = csv.slice(1).trim().split('\r\n')
     expect(lines[0]).toBe('Sent,Naam,Onderwerp,Nieuwsbrief')
     expect(lines[1]).toMatch(/^[^,]+,"'=HYPERLINK\(""x""\)",reparatie,no$/)
-    const audit = await test.db.select().from(tables.auditLog)
+    const audit = await test.owner.select().from(tables.auditLog)
     expect(audit.find(entry => entry.action === 'forms.submissions.export')).toMatchObject({ targetId: form, meta: { count: 2 } })
   })
 
@@ -103,15 +103,15 @@ describe('the inbox', () => {
     await expect(exportSubmissions(test.ctx('ai'), form)).rejects.toMatchObject({ code: 'FORBIDDEN' })
     await expect(deleteSubmission(test.ctx('editor'), form, '00000000-0000-4000-8000-000000000000')).rejects.toMatchObject({ code: 'NOT_FOUND' })
     await deleteSubmission(test.ctx('editor'), form, first!.id)
-    expect(await test.db.select().from(formsSubmissions)).toEqual([])
+    expect(await test.owner.select().from(formsSubmissions)).toEqual([])
   })
 
   it('removes submissions after their retention, a year by default and 30 days at least', async () => {
     expect((await getRetention(admin())).kinds.find(kind => kind.key === 'forms.submissions')).toMatchObject({ days: 365, minDays: 30 })
     await withSubmissions('Ann')
-    await test.db.update(formsSubmissions).set({ createdAt: new Date(Date.now() - 400 * 86_400_000) })
+    await test.owner.update(formsSubmissions).set({ createdAt: new Date(Date.now() - 400 * 86_400_000) })
     await purgeExpired(admin())
-    expect(await test.db.select().from(formsSubmissions)).toEqual([])
+    expect(await test.owner.select().from(formsSubmissions)).toEqual([])
   })
 })
 
@@ -121,7 +121,7 @@ describe('the page a submission was sent from', () => {
 
   beforeAll(async () => {
     test = await testInstance([website, forms], { pluginsDir })
-    await refreshPluginSwitch(test.db)
+    await refreshPluginSwitch(test.owner)
     await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
     await setPluginEnabled(admin(), 'forms', { enabled: true })
   })

@@ -32,11 +32,11 @@ describe('the MCP tools', () => {
   })
   afterAll(() => test.close())
   beforeEach(async () => {
-    await test.db.delete(formsSubmissions)
-    await test.db.delete(formsForms)
-    await test.db.delete(tables.auditLog)
-    await test.db.delete(tables.plugins)
-    await refreshPluginSwitch(test.db)
+    await test.owner.delete(formsSubmissions)
+    await test.owner.delete(formsForms)
+    await test.owner.delete(tables.auditLog)
+    await test.owner.delete(tables.plugins)
+    await refreshPluginSwitch(test.owner)
     await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
     await setPluginEnabled(admin(), 'forms', { enabled: true })
   })
@@ -53,10 +53,10 @@ describe('the MCP tools', () => {
     const entry = await createEntry(admin(), 'forms-forms', { data: CONTACT })
     await publishEntry(admin(), 'forms-forms', entry.id, {})
     await submitSolved(test.ctx(null), { 'form': entry.id, 'naam': 'Ann de Vries', 'e-mail': 'ann@example.org', 'bericht': '', 'website': '', 'elapsedMs': 9000 }, { ip: null })
-    const [row] = await test.db.select().from(formsSubmissions)
+    const [row] = await test.owner.select().from(formsSubmissions)
     return { form: entry.id, submission: row!.id }
   }
-  const answerReads = async () => (await test.db.select().from(tables.auditLog)).filter(entry => entry.action === 'forms.ai.answers')
+  const answerReads = async () => (await test.owner.select().from(tables.auditLog)).filter(entry => entry.action === 'forms.ai.answers')
 
   it('are read-only for the AI, but marking read, and never open to the inbox\'s own actions', () => {
     expect(formsTools.map(tool => [tool.spec.name, tool.spec.action, tool.spec.readOnly, tool.exposure])).toEqual([
@@ -104,7 +104,7 @@ describe('the MCP tools', () => {
   it('mark submissions read, the AI\'s only change, and refuse a team member without the AI\'s actions', async () => {
     const { submission } = await received()
     expect(await run('forms_mark_read', { submissions: [submission] })).toEqual({ marked: 1 })
-    const [row] = await test.db.select({ readAt: formsSubmissions.readAt }).from(formsSubmissions).where(eq(formsSubmissions.id, submission))
+    const [row] = await test.owner.select({ readAt: formsSubmissions.readAt }).from(formsSubmissions).where(eq(formsSubmissions.id, submission))
     expect(row?.readAt).toBeInstanceOf(Date)
     await expect(run('forms_submissions', { form: submission }, 'editor')).rejects.toMatchObject({ code: 'FORBIDDEN' })
   })
