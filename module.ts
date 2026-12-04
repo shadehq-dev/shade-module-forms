@@ -1,5 +1,5 @@
 import { inArray, lt } from 'drizzle-orm'
-import { contactEmail, definePlugin } from '@shadestack/plugin-sdk/server'
+import { contactEmail, defineModule } from '@shadestack/module-sdk/server'
 import { FORMS_ACTIONS } from './shared/actions.ts'
 import { forms } from './shared/collections.ts'
 import { SETTINGS_FIELDS } from './shared/settings.ts'
@@ -20,15 +20,15 @@ export { forms } from './shared/collections.ts'
 
 /**
  * Forms: editors build forms, a page shows one, and what visitors send is kept in an inbox in the admin and emailed to
- * the form's addresses (SHADE decision 0002 point 3: forms are a plugin, no longer part of core). Every submission is
- * the event `forms.submission.received`, with its answers by field key and purpose, for any plugin that acts on it.
+ * the form's addresses (SHADE decision 0002 point 3: forms are a module, no longer part of core). Every submission is
+ * the event `forms.submission.received`, with its answers by field key and purpose, for any module that acts on it.
  */
-export default definePlugin({
+export default defineModule({
   name: 'forms',
   version: '0.1.0',
   shade: '^0.1.0',
   description: 'Forms editors build, sent from the site, kept in an inbox in the admin.',
-  // What the plugin's own actor reads (decision 0011): its forms, to check what visitors send and show them on pages.
+  // What the module's own actor reads (decision 0011): its forms, to check what visitors send and show them on pages.
   uses: [`collections.${FORMS}.read`],
 
   // What it may do (SHADE decision 0011): its public route (the site's forms) and admin routes, notifications by email,
@@ -74,7 +74,7 @@ export default definePlugin({
   },
 
   // The Form starter it gives the website editor (SHADE decision 0012 point 26): picked per form, only while the website
-  // plugin is installed and on; a site on another frontend posts to the same route.
+  // module is installed and on; a site on another frontend posts to the same route.
   contributes: { website: { starters: STARTERS } },
 
   admin: {

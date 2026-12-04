@@ -1,10 +1,10 @@
-import { defineCollection } from '@shadestack/plugin-sdk/shared'
+import { defineCollection } from '@shadestack/module-sdk/shared'
 import { FIELD_KINDS, FIELD_ROLES, KIND_LABELS, ROLE_LABELS } from './schema.ts'
 
 /*
- * The forms editors build (SHADE decision 0002 point 3: forms are a plugin): versioned content, so a form is changed in
+ * The forms editors build (SHADE decision 0002 point 3: forms are a module): versioned content, so a form is changed in
  * a draft and goes live when it is published. A page shows one through the Form starter; what visitors send is kept in
- * the plugin's inbox (`forms_submissions`).
+ * the module's inbox (`forms_submissions`).
  *
  * Every field and every choice has a key (`bike-type`, `e-bike`): what a submission's answers are stored and sent under
  * (the event `forms.submission.received`). It follows the label until the form is published, then stays, so renaming
@@ -12,8 +12,8 @@ import { FIELD_KINDS, FIELD_ROLES, KIND_LABELS, ROLE_LABELS } from './schema.ts'
  */
 export const forms = defineCollection({
   slug: 'forms-forms',
-  // Its own, not shared (decision 0012): no other plugin may list its actions in `uses`. The plugin's own actor reads
-  // it to check what visitors send; what they sent is the plugin's own actions (`forms.submissions.*`).
+  // Its own, not shared (decision 0012): no other module may list its actions in `uses`. The module's own actor reads
+  // it to check what visitors send; what they sent is the module's own actions (`forms.submissions.*`).
   labels: { singular: 'Form', plural: 'Forms' },
   titleField: 'title',
   fields: [

@@ -1,15 +1,15 @@
 import { fileURLToPath } from 'node:url'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { createEntry, publishEntry, type ServiceContext } from '@shadestack/plugin-sdk/server'
-import { refreshPluginSwitch, setPluginEnabled, tables, testInstance, updateEmailSettings, updatePluginSettings, type TestInstance } from '@shadestack/plugin-sdk/testing'
-import forms from '../../plugin.ts'
+import { createEntry, publishEntry, type ServiceContext } from '@shadestack/module-sdk/server'
+import { refreshInstalledModuleSwitch, setModuleEnabled, tables, testInstance, updateEmailSettings, updateModuleSettings, type TestInstance } from '@shadestack/module-sdk/testing'
+import forms from '../../module.ts'
 import { formsForms } from '../../server/collections.generated.sql.ts'
 import { formsSubmissions } from '../../server/forms.sql.ts'
 import { formsTools } from '../../server/mcp.ts'
 import { submitSolved } from '../testing/fixtures.ts'
 
-const pluginsDir = fileURLToPath(new URL('../../..', import.meta.url))
+const modulesDir = fileURLToPath(new URL('../../..', import.meta.url))
 
 const CONTACT = {
   title: 'Contact',
@@ -28,7 +28,7 @@ describe('the MCP tools', () => {
   let test: TestInstance
 
   beforeAll(async () => {
-    test = await testInstance([forms], { pluginsDir })
+    test = await testInstance([forms], { modulesDir })
   })
   afterAll(() => test.close())
   beforeEach(async () => {
@@ -36,9 +36,9 @@ describe('the MCP tools', () => {
     await test.owner.delete(formsForms)
     await test.owner.delete(tables.auditLog)
     await test.owner.delete(tables.plugins)
-    await refreshPluginSwitch(test.owner)
+    await refreshInstalledModuleSwitch(test.owner)
     await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
-    await setPluginEnabled(admin(), 'forms', { enabled: true })
+    await setModuleEnabled(admin(), 'forms', { enabled: true })
   })
 
   const admin = (): ServiceContext => test.ctx('admin')
@@ -46,7 +46,7 @@ describe('the MCP tools', () => {
     const { spec } = formsTools.find(tool => tool.spec.name === name)!
     return spec.handler(test.ctx(role), spec.input.parse(input))
   }
-  const allowAnswers = (on: boolean) => updatePluginSettings(admin(), 'forms', { values: { aiAnswers: on } })
+  const allowAnswers = (on: boolean) => updateModuleSettings(admin(), 'forms', { values: { aiAnswers: on } })
 
   /** A published contact form with one submission from Ann. */
   async function received() {

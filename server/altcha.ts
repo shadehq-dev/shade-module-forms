@@ -1,5 +1,5 @@
 import { lt } from 'drizzle-orm'
-import { visitorKey, type ServiceContext } from '@shadestack/plugin-sdk/server'
+import { visitorKey, type ServiceContext } from '@shadestack/module-sdk/server'
 import { createChallenge, extractParams, verifySolution } from 'altcha-lib/v1'
 import { formsChallenges } from './forms.sql.ts'
 

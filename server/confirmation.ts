@@ -1,5 +1,5 @@
 import { and, count, eq, gt, isNotNull } from 'drizzle-orm'
-import { composePluginEmail, contactConfirmed, issueLink, messages, readSiteSettings, sendEmail, type LinkView, type Messages, type PluginEmailTemplate, type PluginLinks, type ServiceContext } from '@shadestack/plugin-sdk/server'
+import { composeModuleEmail, contactConfirmed, issueLink, messages, readSiteSettings, sendEmail, type LinkView, type Messages, type ModuleEmailTemplate, type ModuleLinks, type ServiceContext } from '@shadestack/module-sdk/server'
 import type { Answer, PublishedForm } from '../shared/schema.ts'
 import { formsSubmissions } from './forms.sql.ts'
 import { answerText } from './notify.ts'
@@ -23,7 +23,7 @@ const CONFIRM_LINK_MS = 14 * 24 * 60 * 60_000
 export const CONFIRM_PURPOSE = 'confirm-address'
 
 /** The confirmation to the sender. */
-export const CONFIRMATION: PluginEmailTemplate = {
+export const CONFIRMATION: ModuleEmailTemplate = {
   placeholders: [{ name: 'form', required: true }, { name: 'siteName' }, { name: 'copy', required: true }, { name: 'confirm' }]
 }
 
@@ -77,7 +77,7 @@ export async function sendConfirmation(ctx: ServiceContext, form: PublishedForm,
     const { url } = await issueLink(ctx, { purpose: CONFIRM_PURPOSE, subject: submission.id, expiresInMs: CONFIRM_LINK_MS, contactId: submission.contactId }, now)
     if (url) confirm = m.t('confirmation.link', { url })
   }
-  const email = await composePluginEmail(ctx, 'confirmation', language, { form: form.title, siteName: site.siteName, copy, confirm })
+  const email = await composeModuleEmail(ctx, 'confirmation', language, { form: form.title, siteName: site.siteName, copy, confirm })
   await sendEmail(ctx, { ...email, to: [to] })
   return true
 }
@@ -95,7 +95,7 @@ async function confirmView(ctx: ServiceContext, done: boolean): Promise<LinkView
  * The confirm-your-address link (manifest part `links`): it names the contact, so using it confirms the address
  * (decision 0002 point 24.3); nothing else changes.
  */
-export const LINK_PURPOSES: NonNullable<PluginLinks['purposes']> = {
+export const LINK_PURPOSES: NonNullable<ModuleLinks['purposes']> = {
   [CONFIRM_PURPOSE]: {
     view: (ctx, link) => confirmView(ctx, link.left === 0),
     redeem: async (ctx, link) => {

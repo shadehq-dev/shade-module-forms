@@ -8,7 +8,7 @@ async function switchOn(request: APIRequestContext) {
   expect((await request.put('/api/plugins/catalog/forms/enabled', { data: { enabled: true } })).ok()).toBe(true)
 }
 
-/** The answer to the plugin's proof-of-work challenge (FO7, ALTCHA), worked out as a browser does. */
+/** The answer to the module's proof-of-work challenge (FO7, ALTCHA), worked out as a browser does. */
 async function solved(request: APIRequestContext): Promise<string> {
   const challenge = await (await request.get('/api/v1/account/forms/challenge')).json() as { algorithm: string, challenge: string, maxnumber: number, salt: string, signature: string }
   for (let number = 0; number <= challenge.maxnumber; number++) {
@@ -90,7 +90,7 @@ test('takes the CSV from a signed-in session only, never from a token (decision 
   const created = await page.request.post('/api/tokens', { data: { name: `csv ${Date.now()}`, kind: 'automation', actions: ['plugins.read'], expiresAt: new Date(Date.now() + 86_400_000).toISOString() } })
   expect(created.ok()).toBe(true)
   const { raw } = await created.json() as { raw: string }
-  // Without the session cookie: a token alone, which every other session route of a plugin takes.
+  // Without the session cookie: a token alone, which every other session route of a module takes.
   const byToken = await page.request.fetch(`/api/plugins/forms/forms/${id}/submissions.csv`, { headers: { authorization: `Bearer ${raw}`, cookie: '' } })
   expect(byToken.status()).toBe(401)
   expect((await page.request.get(`/api/plugins/forms/forms/${id}/submissions.csv`)).ok()).toBe(true)

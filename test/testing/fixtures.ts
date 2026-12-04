@@ -1,4 +1,4 @@
-import type { ServiceContext } from '@shadestack/plugin-sdk/server'
+import type { ServiceContext } from '@shadestack/module-sdk/server'
 import { createHash } from 'node:crypto'
 import { newChallenge } from '../../server/altcha.ts'
 import { submitForm } from '../../server/submit.ts'

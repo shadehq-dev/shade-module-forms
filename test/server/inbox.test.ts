@@ -1,17 +1,17 @@
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { createEntry, deleteEntry, publishEntry, type ServiceContext } from '@shadestack/plugin-sdk/server'
-import { followPublicPaths, getRetention, purgeExpired, refreshPluginSwitch, setPluginEnabled, tables, testInstance, updateEmailSettings, type TestInstance } from '@shadestack/plugin-sdk/testing'
-// Pages and their addresses are the website plugin's (SHADE decision 0012): loaded beside this one for "Sent from".
-import website from '@shadestack/plugin-website'
-import { PAGES } from '@shadestack/plugin-website/collections'
-import forms from '../../plugin.ts'
+import { createEntry, deleteEntry, publishEntry, type ServiceContext } from '@shadestack/module-sdk/server'
+import { followPublicPaths, getRetention, purgeExpired, refreshInstalledModuleSwitch, setModuleEnabled, tables, testInstance, updateEmailSettings, type TestInstance } from '@shadestack/module-sdk/testing'
+// Pages and their addresses are the website module's (SHADE decision 0012): loaded beside this one for "Sent from".
+import website from '@shadestack/module-website'
+import { PAGES } from '@shadestack/module-website/collections'
+import forms from '../../module.ts'
 import { formsForms } from '../../server/collections.generated.sql.ts'
 import { formsSubmissions } from '../../server/forms.sql.ts'
 import { countUnread, deleteSubmission, deleteSubmissions, exportSubmissions, listSubmissionForms, listSubmissions, markSubmission, unreadInbox } from '../../server/inbox.ts'
 import { submitSolved } from '../testing/fixtures.ts'
 
-const pluginsDir = fileURLToPath(new URL('../../..', import.meta.url))
+const modulesDir = fileURLToPath(new URL('../../..', import.meta.url))
 
 const QUESTION = {
   title: 'Vraag',
@@ -29,17 +29,17 @@ describe('the inbox', () => {
   let test: TestInstance
 
   beforeAll(async () => {
-    test = await testInstance([forms], { pluginsDir })
+    test = await testInstance([forms], { modulesDir })
   })
   afterAll(() => test.close())
   beforeEach(async () => {
     await test.owner.delete(formsSubmissions)
     await test.owner.delete(formsForms)
     await test.owner.delete(tables.plugins)
-    await refreshPluginSwitch(test.owner)
+    await refreshInstalledModuleSwitch(test.owner)
     // Its notification email needs email set up before it can be switched on.
     await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
-    await setPluginEnabled(admin(), 'forms', { enabled: true })
+    await setModuleEnabled(admin(), 'forms', { enabled: true })
   })
 
   const admin = (): ServiceContext => test.ctx('admin')
@@ -120,14 +120,14 @@ describe('the page a submission was sent from', () => {
   let test: TestInstance
 
   beforeAll(async () => {
-    test = await testInstance([website, forms], { pluginsDir })
-    await refreshPluginSwitch(test.owner)
+    test = await testInstance([website, forms], { modulesDir })
+    await refreshInstalledModuleSwitch(test.owner)
     await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
-    await setPluginEnabled(admin(), 'forms', { enabled: true })
+    await setModuleEnabled(admin(), 'forms', { enabled: true })
   })
   afterAll(() => test.close())
 
-  // The website plugin is loaded first: each context is the forms plugin's, as its routes give it.
+  // The website module is loaded first: each context is the forms module's, as its routes give it.
   const admin = (): ServiceContext => test.ctx('admin', { plugin: 'forms' })
   const content = { version: 2, nodes: [] }
 

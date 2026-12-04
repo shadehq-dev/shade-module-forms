@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { ConsentText, GivenConsent, SpamCheckFields } from '@shadestack/plugin-sdk/shared'
+import { ConsentText, GivenConsent, SpamCheckFields } from '@shadestack/module-sdk/shared'
 
 /*
  * The forms' shapes (SHADE decision 0002 point 3; shade-workspace: plans/forms-next-2026-11-17.md, "The submission
@@ -26,7 +26,7 @@ export const KIND_LABELS: Record<FieldKind, string> = {
 }
 
 /**
- * A field's purpose: HTML's `autocomplete` names (WCAG 1.3.5), so a browser fills it in and another plugin asks for
+ * A field's purpose: HTML's `autocomplete` names (WCAG 1.3.5), so a browser fills it in and another module asks for
  * "the email" without knowing the field's key. The one with `email` links the submission to a contact.
  */
 export const FIELD_ROLES = ['email', 'name', 'given-name', 'family-name', 'tel', 'organization', 'street-address', 'postal-code', 'address-level2', 'country-name'] as const

@@ -1,6 +1,6 @@
 import { index, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core'
-import { contactReference } from '@shadestack/plugin-sdk/server'
-import type { GivenConsent } from '@shadestack/plugin-sdk/shared'
+import { contactReference } from '@shadestack/module-sdk/server'
+import type { GivenConsent } from '@shadestack/module-sdk/shared'
 import type { Answer } from '../shared/schema.ts'
 
 /**

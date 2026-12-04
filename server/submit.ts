@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 import {
-  actAsPlugin,
+  actAsModule,
   emit,
   findOrAddContact,
   getEntry,
@@ -17,7 +17,7 @@ import {
   visitorKey,
   type Messages,
   type ServiceContext
-} from '@shadestack/plugin-sdk/server'
+} from '@shadestack/module-sdk/server'
 import * as z from 'zod'
 import { SubmitInput, toPublishedForm, type Answer, type FormData, type PublishedForm, type PublishedFormField } from '../shared/schema.ts'
 import { keepContract } from './contract.ts'
@@ -31,7 +31,7 @@ import { sendConfirmation } from './confirmation.ts'
 type ValidationIssue = NonNullable<Parameters<typeof validation>[2]>[number]
 
 /*
- * What visitors send (SHADE decision 0002 point 3, the forms plugin): only a published form, only its fields by key,
+ * What visitors send (SHADE decision 0002 point 3, the forms module): only a published form, only its fields by key,
  * each value in its kind's one shape. Spam is dropped quietly; the IP is kept only as a keyed hash.
  */
 
@@ -44,7 +44,7 @@ export const FORMS = 'forms-forms'
  * unknown form.
  */
 export async function publishedForm(ctx: ServiceContext, id: string): Promise<{ form: PublishedForm, data: FormData, versionId: string, consents: string[], notify: string[] }> {
-  const reader = actAsPlugin(ctx)
+  const reader = actAsModule(ctx)
   const entry = await getEntry(reader, FORMS, id).catch(() => null)
   const versionId = entry?.meta.publishedVersionId
   if (!entry || !versionId) throw notFound({ key: 'forms.errors.notFound' }, 'Form not found')
@@ -56,7 +56,7 @@ export async function publishedForm(ctx: ServiceContext, id: string): Promise<{ 
   return { form: toPublishedForm(entry.id, data), data, versionId, consents, notify: notifyAddresses(data.notify) }
 }
 
-/** The message for a value its field's kind refuses, by key in the plugin's texts. */
+/** The message for a value its field's kind refuses, by key in the module's texts. */
 const INVALID: Record<PublishedFormField['kind'], string> = {
   text: 'errors.tooLong',
   textarea: 'errors.tooLong',

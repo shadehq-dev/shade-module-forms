@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, gt, isNull, or, sql } from 'drizzle-orm'
 import {
-  actAsPlugin,
+  actAsModule,
   assertCan,
   csvCell,
   inTransaction,
@@ -13,9 +13,9 @@ import {
   recordAudit,
   type DbOrTx,
   type Entry,
-  type PluginInboxItems,
+  type ModuleInboxItems,
   type ServiceContext
-} from '@shadestack/plugin-sdk/server'
+} from '@shadestack/module-sdk/server'
 import * as z from 'zod'
 import '../shared/actions.ts'
 import { MarkInput, SubmissionQuery, type Answer, type Submission, type SubmissionForm } from '../shared/schema.ts'
@@ -24,7 +24,7 @@ import { FORMS } from './submit.ts'
 
 /*
  * The inbox (SHADE decision 0002 point 3, moved from core with the forms): each form's submissions, newest first, read
- * and unread, deleted one at a time or all at once, and taken as CSV (the plugin's actions `forms.submissions.read` and
+ * and unread, deleted one at a time or all at once, and taken as CSV (the module's actions `forms.submissions.read` and
  * `.delete`; the forms themselves are listed with the collection's own read action, which editors have).
  */
 
@@ -74,12 +74,12 @@ export async function listSubmissions(ctx: ServiceContext, formId: string, query
     ctx.db.select().from(formsSubmissions).where(where).orderBy(desc(formsSubmissions.createdAt), desc(formsSubmissions.id)).limit(parsed.perPage).offset((parsed.page - 1) * parsed.perPage),
     ctx.db.select({ value: count() }).from(formsSubmissions).where(where)
   ])
-  // "Sent from": the titles of the pages that still have an address (public, so read as the plugin).
+  // "Sent from": the titles of the pages that still have an address (public, so read as the module).
   const pageIds = new Set(rows.map(row => row.pageId).filter((id): id is string => !!id))
   const titles = new Map<string, string>()
   if (pageIds.size) {
     const languages = languagesOf(await readSiteSettings(ctx.db))
-    for (const address of await publicAddresses(actAsPlugin(ctx), languages)) {
+    for (const address of await publicAddresses(actAsModule(ctx), languages)) {
       if (pageIds.has(address.id) && address.locale === languages.default) titles.set(address.id, address.title)
     }
   }
@@ -144,7 +144,7 @@ function firstLine(answers: readonly Answer[]): string | undefined {
  * The newest 20 submissions not opened yet, for SHADE's Inbox (the `admin.inbox` source): who sent each, or its form,
  * opening the form's submissions. Permission: reading forms.
  */
-export async function unreadInbox(ctx: ServiceContext): Promise<PluginInboxItems> {
+export async function unreadInbox(ctx: ServiceContext): Promise<ModuleInboxItems> {
   assertCan(ctx.actor, READ)
   const [rows, forms] = await Promise.all([
     ctx.db.select().from(formsSubmissions).where(isNull(formsSubmissions.readAt)).orderBy(desc(formsSubmissions.createdAt), desc(formsSubmissions.id)).limit(20),

@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { parseInput, SPAM_CHECK_RATE_LIMIT, type PluginRoute } from '@shadestack/plugin-sdk/server'
+import { parseInput, SPAM_CHECK_RATE_LIMIT, type ModuleRoute } from '@shadestack/module-sdk/server'
 import { ChallengeAnswer, MarkInput, PublishedFormAnswer, SubmissionQuery, SubmitInput } from '../shared/schema.ts'
 import { newChallenge } from './altcha.ts'
 import { countUnread, deleteSubmission, deleteSubmissions, exportSubmissions, listSubmissionForms, listSubmissions, markSubmission, unreadInbox } from './inbox.ts'
@@ -12,7 +12,7 @@ import { submitForm } from './submit.ts'
  * the rest at /api/plugins/forms/* (the admin's inbox). The CSV is a bulk export of visitors' answers: `personal`, so
  * only a signed-in team member takes it, never a token (SHADE decision 0010 point 14).
  */
-export const routes: PluginRoute[] = [
+export const routes: ModuleRoute[] = [
   {
     method: 'POST',
     path: '/submit',
