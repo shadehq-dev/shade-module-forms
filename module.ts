@@ -26,7 +26,7 @@ export { forms } from './shared/collections.ts'
 export default defineModule({
   name: 'forms',
   version: '0.1.0',
-  shade: '^0.1.0',
+  shade: '^0.1.0-next.0',
   description: 'Forms editors build, sent from the site, kept in an inbox in the admin.',
   // What the module's own actor reads (decision 0011): its forms, to check what visitors send and show them on pages.
   uses: [`collections.${FORMS}.read`],
