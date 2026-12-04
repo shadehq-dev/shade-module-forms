@@ -21,6 +21,6 @@ export async function tellChannels(ctx: ServiceContext, form: Pick<PublishedForm
     title: m.t('channels.submission.title', { form: form.title }),
     status: 'info',
     fields: [{ label: m.t('channels.submission.form'), value: form.title }, { label: m.t('channels.submission.sent'), value: when }],
-    ...(ctx.adminUrl ? { link: { label: m.t('channels.submission.open'), url: `${ctx.adminUrl.replace(/\/+$/, '')}/plugins/forms/submissions?form=${form.id}` } } : {})
+    ...(ctx.adminUrl ? { link: { label: m.t('channels.submission.open'), url: `${ctx.adminUrl.replace(/\/+$/, '')}/modules/forms/submissions?form=${form.id}` } } : {})
   })
 }

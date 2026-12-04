@@ -70,8 +70,8 @@ describe('the inbox', () => {
     const { items } = await unreadInbox(admin())
     // The form names no sender: its title, with the first answer as the line under it.
     expect(items).toEqual([
-      { id: expect.any(String), title: 'Vraag', detail: 'Bob', at: expect.any(String), to: `/plugins/forms/submissions?form=${form}` },
-      { id: expect.any(String), title: 'Vraag', detail: 'Ann', at: expect.any(String), to: `/plugins/forms/submissions?form=${form}` }
+      { id: expect.any(String), title: 'Vraag', detail: 'Bob', at: expect.any(String), to: `/modules/forms/submissions?form=${form}` },
+      { id: expect.any(String), title: 'Vraag', detail: 'Ann', at: expect.any(String), to: `/modules/forms/submissions?form=${form}` }
     ])
     await markSubmission(admin(), form, items[0]!.id, { read: true })
     expect((await unreadInbox(admin())).items.map(item => item.detail)).toEqual(['Ann'])

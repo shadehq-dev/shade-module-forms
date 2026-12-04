@@ -28,7 +28,7 @@ const { data, status, error, refresh } = await useFetch<{ count: number }>('/api
         variant="link"
         trailing-icon="i-lucide-arrow-right"
         class="px-0"
-        to="/plugins/forms/submissions"
+        to="/modules/forms/submissions"
         :label="t('forms.widgets.unreadOpen')"
       />
     </div>

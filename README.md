@@ -8,10 +8,10 @@ field key and purpose, for any module that acts on it. Forms were part of SHADE'
 moved them here. It uses SHADE only through `@shadestack/module-sdk`, and works with SHADE `^0.1.0`.
 
 ## Working on it
-In the SHADE workspace (`shade-workspace`, with this repository at `plugins/forms`), SHADE's `.env` lists it:
+In the SHADE workspace (`shade-workspace`, with this repository at `modules/forms`), SHADE's `.env` lists it:
 
 ```
-SHADE_DEV_MODULES=../plugins/forms
+SHADE_DEV_MODULES=../modules/forms
 ```
 
 `pnpm dev` in the workspace then loads it as if it were installed. Switch it on under *Modules* in the admin.
@@ -86,7 +86,7 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `server/mcp.ts`: the AI's tools (E3b), read and triage only: `forms_list`, `forms_submissions`, `forms_submission`
   (which form, when, read or not, which fields were filled in; the answers only while `aiAnswers` is on, each such read
   audited as `forms.ai.answers`, the setting read at every call) and `forms_mark_read`.
-- `admin/SubmissionsPage.vue` (the inbox, `/plugins/forms/submissions`: the list and the opened submission with its
+- `admin/SubmissionsPage.vue` (the inbox, `/modules/forms/submissions`: the list and the opened submission with its
   history, `admin/submission-history.ts`), `admin/UnreadWidget.vue` (the dashboard
   widget), `admin/locales/`.
 
@@ -117,8 +117,8 @@ answers, per form in the admin waits until after SHADE 0.1.0.
 
 ## Releasing it
 ```
-pnpm package                                     # dist/forms-<version>.shade-plugin.json
-pnpm exec shade-module sign dist/forms-<version>.shade-plugin.json --name <key name> --key <private key file>
+pnpm package                                     # dist/forms-<version>.shade-module.json
+pnpm exec shade-module sign dist/forms-<version>.shade-module.json --name <key name> --key <private key file>
 ```
 
 Anyone can build this module from its source and sign it with a key of their own; an instance trusts the keys its operator sets in `SHADE_TRUSTED_MODULE_KEYS`, or an admin approves the package.

@@ -80,14 +80,14 @@ export default defineModule({
   admin: {
     locales: 'admin/locales',
     pages: [
-      { path: '/plugins/forms/submissions', name: 'forms-submissions', file: 'admin/SubmissionsPage.vue' }
+      { path: '/modules/forms/submissions', name: 'forms-submissions', file: 'admin/SubmissionsPage.vue' }
     ],
     sidebar: [
-      { label: 'forms.sidebar', icon: 'i-lucide-inbox', to: '/plugins/forms/submissions', requires: 'forms.submissions.read', badge: '/unread-count', section: 'content' }
+      { label: 'forms.sidebar', icon: 'i-lucide-inbox', to: '/modules/forms/submissions', requires: 'forms.submissions.read', badge: '/unread-count', section: 'content' }
     ],
     // What waits: the submissions nobody opened yet, in SHADE's Inbox.
     inbox: [
-      { id: 'submissions', label: 'forms.sidebar', icon: 'i-lucide-inbox', requires: 'forms.submissions.read', count: '/unread-count', items: '/inbox', to: '/plugins/forms/submissions' }
+      { id: 'submissions', label: 'forms.sidebar', icon: 'i-lucide-inbox', requires: 'forms.submissions.read', count: '/unread-count', items: '/inbox', to: '/modules/forms/submissions' }
     ],
     widgets: [
       { id: 'unread', label: 'forms.widgets.unread', description: 'forms.widgets.unreadDescription', file: 'admin/UnreadWidget.vue', requires: 'forms.submissions.read', size: 'small', sizes: ['small'] }
