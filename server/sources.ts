@@ -1,10 +1,10 @@
-import { actAsPlugin, listPublicEntries, notFound, type DataSource, type ServiceContext } from '@shadestack/plugin-sdk/server'
+import { actAsModule, listPublicEntries, notFound, type DataSource, type ServiceContext } from '@shadestack/module-sdk/server'
 import { toPublishedForm, type FormData, type PublishedFormAnswer } from '../shared/schema.ts'
 import { FORMS } from './submit.ts'
 
 /*
  * The published forms as a data source (SHADE decision 0008): what the Form starter shows, in the page's language, and
- * what any other frontend binds the same way (SHADE decision 0012 point 26: a plugin that offers a pick offers its data
+ * what any other frontend binds the same way (SHADE decision 0012 point 26: a module that offers a pick offers its data
  * source too). With `form` set, only that form; without it, every published form, by title (the starter's pick).
  */
 
@@ -38,8 +38,8 @@ export const formsSource: DataSource = {
     { kind: 'text', name: 'consent', label: 'Consent checkbox' }
   ],
   resolve: async (ctx, parameters, { locale }) => {
-    // Published forms are public content: read as the plugin itself, whoever renders the site.
-    const reader = actAsPlugin(ctx)
+    // Published forms are public content: read as the module itself, whoever renders the site.
+    const reader = actAsModule(ctx)
     const only = typeof parameters.form === 'string' && parameters.form ? parameters.form : null
     const result = await listPublicEntries(reader, FORMS, { sort: 'title', perPage: 100, ...(locale ? { locale } : {}) })
     return result.items.filter(entry => !only || entry.id === only.toLowerCase()).map((entry) => {
@@ -63,10 +63,10 @@ export const formsSource: DataSource = {
 
 /**
  * One published form by its key, in `language` (else the site's default), as any frontend draws it: the lead site
- * starter, or a site written by hand. NOT_FOUND for a key no published form has. Public content: read as the plugin.
+ * starter, or a site written by hand. NOT_FOUND for a key no published form has. Public content: read as the module.
  */
 export async function publishedFormByKey(ctx: ServiceContext, key: string, language?: string): Promise<PublishedFormAnswer> {
-  const result = await listPublicEntries(actAsPlugin(ctx), FORMS, { perPage: 100, ...(language ? { locale: language } : {}) })
+  const result = await listPublicEntries(actAsModule(ctx), FORMS, { perPage: 100, ...(language ? { locale: language } : {}) })
   const entry = result.items.find(item => (item.data as FormData).key === key)
   if (!entry) throw notFound({ key: 'forms.errors.notFound' }, 'Form not found')
   const data = entry.data as FormData

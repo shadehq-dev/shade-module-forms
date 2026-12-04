@@ -2,9 +2,9 @@ import { fileURLToPath } from 'node:url'
 import { eq } from 'drizzle-orm'
 import * as z from 'zod'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { contactEmail, createEntry, getEntry, publishEntry, saveEntry, type ServiceContext } from '@shadestack/plugin-sdk/server'
-import { createChannel, erasePersonalData, followLink, findPersonalData, refreshPluginSwitch, runQueuedJobs, setChannelSeams, setPluginEnabled, tables, testInstance, updateEmailSettings, type EmailDriver, type TestInstance } from '@shadestack/plugin-sdk/testing'
-import forms from '../../plugin.ts'
+import { contactEmail, createEntry, getEntry, publishEntry, saveEntry, type ServiceContext } from '@shadestack/module-sdk/server'
+import { createChannel, erasePersonalData, followLink, findPersonalData, refreshInstalledModuleSwitch, runQueuedJobs, setChannelSeams, setModuleEnabled, tables, testInstance, updateEmailSettings, type EmailDriver, type TestInstance } from '@shadestack/module-sdk/testing'
+import forms from '../../module.ts'
 import { formsForms } from '../../server/collections.generated.sql.ts'
 import { formsContracts, formsSubmissions } from '../../server/forms.sql.ts'
 import { publishedFormByKey } from '../../server/sources.ts'
@@ -12,7 +12,7 @@ import { submitSolved, solvedChallenge } from '../testing/fixtures.ts'
 import { submitForm } from '../../server/submit.ts'
 import { CONFIRMATIONS_PER_HOUR, unlinked } from '../../server/confirmation.ts'
 
-const pluginsDir = fileURLToPath(new URL('../../..', import.meta.url))
+const modulesDir = fileURLToPath(new URL('../../..', import.meta.url))
 
 /** A contact form: a name, an address with purpose `email`, a choice, a number, a checkbox, and consent. */
 const CONTACT = {
@@ -52,7 +52,7 @@ describe('sending a form', () => {
 
   beforeAll(async () => {
     test = await testInstance([forms], {
-      pluginsDir,
+      modulesDir,
       site: { siteName: 'Fietsenmaker Zuid' },
       context: () => ({ adminUrl: 'https://admin.voorbeeld.test', mail: { send: async (message) => {
         mail.push(message)
@@ -68,9 +68,9 @@ describe('sending a form', () => {
     await test.owner.delete(tables.events)
     await test.owner.delete(tables.contacts)
     await test.owner.delete(tables.plugins)
-    await refreshPluginSwitch(test.owner)
+    await refreshInstalledModuleSwitch(test.owner)
     await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
-    await setPluginEnabled(admin(), 'forms', { enabled: true })
+    await setModuleEnabled(admin(), 'forms', { enabled: true })
   })
 
   const admin = (): ServiceContext => test.ctx('admin')

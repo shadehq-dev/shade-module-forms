@@ -2,7 +2,7 @@
   "starters": {
     "form": {
       "label": "Formulier",
-      "description": "Een formulier van de plugin Formulieren: de velden zoals gepubliceerd, verstuurd naar de inbox. Eén keer per formulier toe te voegen.",
+      "description": "Een formulier van de module Formulieren: de velden zoals gepubliceerd, verstuurd naar de inbox. Eén keer per formulier toe te voegen.",
       "pick": "Welk formulier?",
       "choose": "Kies…",
       "website": "Website",

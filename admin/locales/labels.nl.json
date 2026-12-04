@@ -37,9 +37,9 @@
   "Street and number": "Straat en huisnummer",
   "Town or city": "Plaats",
   "Type": "Soort",
-  "What other plugins know the form by. Stays the same once the form is published.": "Waaronder andere plugins het formulier kennen. Blijft gelijk zodra het formulier is gepubliceerd.",
+  "What other plugins know the form by. Stays the same once the form is published.": "Waaronder andere modules het formulier kennen. Blijft gelijk zodra het formulier is gepubliceerd.",
   "What the answer is sent under. Stays the same once the form is published; another type needs another key.": "Waaronder het antwoord wordt verstuurd. Blijft gelijk zodra het formulier is gepubliceerd; een ander soort veld krijgt een andere sleutel.",
-  "What the answer is, for browsers filling it in and for other plugins. One field per purpose.": "Wat het antwoord is, voor browsers die het invullen en voor andere plugins. Eén veld per doel.",
+  "What the answer is, for browsers filling it in and for other plugins. One field per purpose.": "Wat het antwoord is, voor browsers die het invullen en voor andere modules. Eén veld per doel.",
   "What the choice is sent as. Stays the same once the form is published.": "Waarmee de keuze wordt verstuurd. Blijft gelijk zodra het formulier is gepubliceerd.",
   "Send the sender a confirmation": "Stuur de afzender een bevestiging",
   "An email to the address they typed, with a copy of what they sent and a link to confirm the address. At most about three an hour per visitor and per address; never marketing. Needs a field with the purpose Email.": "Een e-mail naar het adres dat ze invulden, met een kopie van wat ze stuurden en een link om het adres te bevestigen. Hooguit ongeveer drie per uur per bezoeker en per adres; nooit marketing. Vraagt een veld met het doel E-mail."

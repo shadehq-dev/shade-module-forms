@@ -2,10 +2,10 @@
 
 # Forms
 
-A SHADE plugin (`forms`): editors build forms, a page shows one, and what visitors send is kept in an inbox in the
+A SHADE module (`forms`): editors build forms, a page shows one, and what visitors send is kept in an inbox in the
 admin and emailed to the form's addresses. Every submission is the event `forms.submission.received`, its answers by
-field key and purpose, for any plugin that acts on it. Forms were part of SHADE's core until SHADE decision 0002 point 3
-moved them here. It uses SHADE only through `@shadestack/plugin-sdk`, and works with SHADE `^0.1.0`.
+field key and purpose, for any module that acts on it. Forms were part of SHADE's core until SHADE decision 0002 point 3
+moved them here. It uses SHADE only through `@shadestack/module-sdk`, and works with SHADE `^0.1.0`.
 
 ## Working on it
 In the SHADE workspace (`shade-workspace`, with this repository at `plugins/forms`), SHADE's `.env` lists it:
@@ -14,7 +14,7 @@ In the SHADE workspace (`shade-workspace`, with this repository at `plugins/form
 SHADE_DEV_PLUGINS=../plugins/forms
 ```
 
-`pnpm dev` in the workspace then loads it as if it were installed. Switch it on under *Plugins* in the admin.
+`pnpm dev` in the workspace then loads it as if it were installed. Switch it on under *Modules* in the admin.
 
 ```
 pnpm test        # its tests, its texts in both languages included (the service tests need SHADE's test Postgres)
@@ -25,7 +25,7 @@ pnpm test:e2e    # its admin in a browser: SHADE's test instance with this plugi
 pnpm test:site   # its Form starter on SHADE's built site, with the website plugin (content from e2e/site-seed.ts)
 ```
 
-The browser tests need SHADE built first, Postgres and Redis, as for the other official plugins.
+The browser tests need SHADE built first, Postgres and Redis, as for the other official modules.
 
 ## What is where
 
@@ -94,12 +94,12 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 
 One event for every form, `forms.submission.received`: `{ id, form: { id, key, version }, language, answers: [{ key,
 kind, role, value }], consent }`. A subscriber hears it in its manifest's `on` and filters on `form.key`; the JSON
-Schema of `form.version`'s answers is in `forms_contracts`. Connecting a form to a plugin, or to a webhook with its
+Schema of `form.version`'s answers is in `forms_contracts`. Connecting a form to a module, or to a webhook with its
 answers, per form in the admin waits until after SHADE 0.1.0.
 
 ## Tests
 
-- `test/plugin.test.ts`: the loader's checks, the CSV route `personal`, its texts in English and Dutch.
+- `test/module.test.ts`: the loader's checks, the CSV route `personal`, its texts in English and Dutch.
 - `test/server/submit.test.ts` (Postgres): answers by key in their kinds' shapes, the unconfirmed contact, the event,
   the contract and its JSON Schema, the notification email, the message to the team's chats (never the answers), refusals in the page's language, spam and drafts, the save
   and publish checks, finding and erasing a person's submissions; the proof-of-work (none, made up, or used twice:
@@ -107,7 +107,7 @@ answers, per form in the admin waits until after SHADE 0.1.0.
   the confirm link confirms the contact and is left out after) and its limit per visitor and per address.
 - `test/testing/fixtures.ts`: `solvedChallenge` and `submitSolved`, a submission as a browser sends it.
 - `test/server/inbox.test.ts` (Postgres): listing, read and unread, deleted forms, the CSV, permissions, retention;
-  with the website plugin, "Sent from": a page with an address named, one without kept as none.
+  with the website module, "Sent from": a page with an address named, one without kept as none.
 - `test/server/starters.test.ts`: the Form starter is a component the editor takes, sent by key with the page's id.
 - `test/server/mcp.test.ts`: the AI's tools: no answers by default, the answers after an admin's opt-in with each read
   audited, hidden again after opting out, marking read.
@@ -118,9 +118,9 @@ answers, per form in the admin waits until after SHADE 0.1.0.
 ## Releasing it
 ```
 pnpm package                                     # dist/forms-<version>.shade-plugin.json
-pnpm exec shade-plugin sign dist/forms-<version>.shade-plugin.json --name <key name> --key <private key file>
+pnpm exec shade-module sign dist/forms-<version>.shade-plugin.json --name <key name> --key <private key file>
 ```
 
-Anyone can build this plugin from its source and sign it with a key of their own; an instance trusts the keys its operator sets in `SHADE_TRUSTED_PLUGIN_KEYS`, or an admin approves the package.
+Anyone can build this module from its source and sign it with a key of their own; an instance trusts the keys its operator sets in `SHADE_TRUSTED_PLUGIN_KEYS`, or an admin approves the package.
 
-See *Writing a plugin* in the SHADE docs, and *Forms* for what it does.
+See *Writing a module* in the SHADE docs, and *Forms* for what it does.

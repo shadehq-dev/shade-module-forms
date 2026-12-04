@@ -1,4 +1,4 @@
-import { messages, readSiteSettings, sendChannelMessage, type ServiceContext } from '@shadestack/plugin-sdk/server'
+import { messages, readSiteSettings, sendChannelMessage, type ServiceContext } from '@shadestack/module-sdk/server'
 import type { PublishedForm } from '../shared/schema.ts'
 
 /*
@@ -8,7 +8,7 @@ import type { PublishedForm } from '../shared/schema.ts'
  * `locales/`.
  */
 
-/** The kind of message this plugin sends (its `channels` capability). */
+/** The kind of message this module sends (its `channels` capability). */
 export const SUBMISSION_KIND = 'submission'
 
 /** Sends the message in the submission's transaction (`ctx` holds it), so it goes only once the submission is kept. */

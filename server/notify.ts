@@ -1,15 +1,15 @@
-import { composePluginEmail, languageGroups, messages, readSiteSettings, sendEmail, type PluginEmailTemplate, type ServiceContext } from '@shadestack/plugin-sdk/server'
+import { composeModuleEmail, languageGroups, messages, readSiteSettings, sendEmail, type ModuleEmailTemplate, type ServiceContext } from '@shadestack/module-sdk/server'
 import * as z from 'zod'
 import type { Answer, PublishedForm } from '../shared/schema.ts'
 
 /*
  * The email to the addresses a form notifies (its `notify` field): the answers, with the sender's address as the
  * reply-to. Its wording is an email an admin may edit on SHADE's Messages screen (SHADE decision 0013 point 25), in the
- * Plugins group under `forms.submission`; its texts are `emails.submission.…` in `locales/`.
+ * Modules group under `forms.submission`; its texts are `emails.submission.…` in `locales/`.
  */
 
 /** The notification of a new submission. */
-export const SUBMISSION: PluginEmailTemplate = {
+export const SUBMISSION: ModuleEmailTemplate = {
   placeholders: [{ name: 'form', required: true }, { name: 'siteName' }, { name: 'answers', required: true }]
 }
 
@@ -36,7 +36,7 @@ export async function sendNotification(ctx: ServiceContext, form: PublishedForm,
   for (const { language, to: recipients } of await languageGroups(ctx.db, to)) {
     const m = await messages(ctx, language)
     const text = answers.map(answer => `${answer.label}:\n${answerText(answer, key => m.t(key))}`).join('\n\n')
-    const email = await composePluginEmail(ctx, 'submission', language, { form: form.title, siteName: site.siteName, answers: text })
+    const email = await composeModuleEmail(ctx, 'submission', language, { form: form.title, siteName: site.siteName, answers: text })
     await sendEmail(ctx, { ...email, to: recipients, ...(typeof replyTo === 'string' ? { replyTo } : {}) })
   }
 }

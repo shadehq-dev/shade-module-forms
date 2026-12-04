@@ -1,7 +1,7 @@
 import { desc, eq } from 'drizzle-orm'
 import * as z from 'zod'
-import { isBoundNameAllowed } from '@shadestack/plugin-website/sdk'
-import type { DbOrTx, PublishCheck, SaveCheck } from '@shadestack/plugin-sdk/server'
+import { isBoundNameAllowed } from '@shadestack/module-website/sdk'
+import type { DbOrTx, PublishCheck, SaveCheck } from '@shadestack/module-sdk/server'
 import { RESERVED_KEYS, toPublishedForm, type FormData, type PublishedForm, type PublishedFormField } from '../shared/schema.ts'
 import { formsContracts } from './forms.sql.ts'
 

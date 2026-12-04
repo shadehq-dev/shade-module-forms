@@ -2,7 +2,7 @@
   "starters": {
     "form": {
       "label": "Form",
-      "description": "A form of the Forms plugin: its fields as published, sent to the inbox. Added once per form.",
+      "description": "A form of the Forms module: its fields as published, sent to the inbox. Added once per form.",
       "pick": "Which form?",
       "choose": "Choose…",
       "website": "Website",

@@ -1,5 +1,5 @@
 import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
-import { actAsPlugin, assertCan, defineMcpTool, getPluginSettings, inTransaction, listEntries, notFound, recordAudit, type PluginMcpTool, type PluginMcpToolSpec, type ServiceContext } from '@shadestack/plugin-sdk/server'
+import { actAsModule, assertCan, defineMcpTool, getModuleSettings, inTransaction, listEntries, notFound, recordAudit, type ModuleMcpTool, type ModuleMcpToolSpec, type ServiceContext } from '@shadestack/module-sdk/server'
 import * as z from 'zod'
 import '../shared/actions.ts'
 import type { Answer } from '../shared/schema.ts'
@@ -12,7 +12,7 @@ import { FORMS } from './submit.ts'
  * admin. They are gated by `forms.ai.read` and, for marking read, `forms.ai.triage` (both granted to `ai`; the inbox's
  * `forms.submissions.read` shows what visitors sent, and the AI never holds it). By default a tool shows a submission's form, when it was sent, whether it was read
  * and which fields were filled in (keys and kinds), never the answers: what visitors send is their personal data.
- * Only while an admin has switched on the plugin's setting `aiAnswers` do the read tools give the answers too, each
+ * Only while an admin has switched on the module's setting `aiAnswers` do the read tools give the answers too, each
  * such read in the audit log (`forms.ai.answers`); the setting is read at every call, so switching it off counts at once.
  */
 
@@ -20,12 +20,12 @@ const READ = 'forms.ai.read'
 const TRIAGE = 'forms.ai.triage'
 
 /** A tool, safe for the AI, read-only and gated by the read action (core checks it at load and before each call). */
-function tool<I extends z.ZodObject>(spec: Omit<PluginMcpToolSpec<I>, 'action' | 'readOnly'>): PluginMcpTool {
+function tool<I extends z.ZodObject>(spec: Omit<ModuleMcpToolSpec<I>, 'action' | 'readOnly'>): ModuleMcpTool {
   return defineMcpTool({ ...spec, action: READ, readOnly: true })
 }
 
 /** Whether the AI may read answers now: the admin's opt-in, read at each call. */
-const answersAllowed = async (ctx: ServiceContext) => (await getPluginSettings<FormsSettingValues>(ctx, 'forms')).aiAnswers
+const answersAllowed = async (ctx: ServiceContext) => (await getModuleSettings<FormsSettingValues>(ctx, 'forms')).aiAnswers
 
 type Row = typeof formsSubmissions.$inferSelect
 
@@ -57,15 +57,15 @@ async function auditAnswers(ctx: ServiceContext, rows: readonly Row[]): Promise<
 const FormId = z.uuid().describe('A form\'s id (from forms_list)')
 const SubmissionId = z.uuid().describe('A submission\'s id (from forms_submissions)')
 
-export const formsTools: PluginMcpTool[] = [
+export const formsTools: ModuleMcpTool[] = [
   tool({
     name: 'forms_list',
     description: 'The forms, with how many submissions each has and how many are not read yet. Use it to see what came in. Forms are built in the admin, not here.',
     input: z.object({}),
     handler: async (ctx) => {
       assertCan(ctx.actor, READ)
-      // The forms' names, read as the plugin: the AI holds no action on the forms themselves.
-      const forms = (await listEntries(actAsPlugin(ctx), FORMS, { perPage: 100, status: 'any' })).items
+      // The forms' names, read as the module: the AI holds no action on the forms themselves.
+      const forms = (await listEntries(actAsModule(ctx), FORMS, { perPage: 100, status: 'any' })).items
       const counts = await ctx.db.select({ formId: formsSubmissions.formId, total: count(), unread: sql<number>`count(*) filter (where ${formsSubmissions.readAt} is null)`.mapWith(Number) })
         .from(formsSubmissions).groupBy(formsSubmissions.formId)
       const byForm = new Map(counts.map(row => [row.formId, row]))

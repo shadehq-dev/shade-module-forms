@@ -1,16 +1,16 @@
-import type { TreeNode } from '@shadestack/plugin-website/sdk'
-import { bound, call, each, el, formula, introHead, kw, labelledField, literal, not, num, on, outcomes, path, px, radius, rem, routeCall, show, sides, stack, style, t, themeControl, themeIntroStyles, v, when, words } from '@shadestack/plugin-website/sdk'
+import type { TreeNode } from '@shadestack/module-website/sdk'
+import { bound, call, each, el, formula, introHead, kw, labelledField, literal, not, num, on, outcomes, path, px, radius, rem, routeCall, show, sides, stack, style, t, themeControl, themeIntroStyles, v, when, words } from '@shadestack/module-website/sdk'
 import { FORMS_SOURCE } from './sources.ts'
 
 /*
- * The Form starter this plugin gives the website editor (SHADE decisions 0012 and 0012 point 26): an admin adds it once
- * per form, picked from the published forms (`pick`); the website plugin fills the chosen form into its `form`
+ * The Form starter this module gives the website editor (SHADE decisions 0012 and 0012 point 26): an admin adds it once
+ * per form, picked from the published forms (`pick`); the website module fills the chosen form into its `form`
  * property, a data source (`forms.forms` with that form), so the page shows the form as it is published in the page's
  * language and the fields are drawn on the server, without scripts. Sending posts the form's controls by field key to
  * `POST /submit` with the honeypot, how long it was open and the consent text the visitor saw.
  *
  * Fields: a label above each control (never a placeholder), its purpose as `autocomplete` (WCAG 1.3.5), a radio
- * group as a fieldset named by its legend, a checkbox inside its label. Its texts are keys in the plugin's locale files
+ * group as a fieldset named by its legend, a checkbox inside its label. Its texts are keys in the module's locale files
  * (`t('starters.form.…')`); it styles itself with the theme's variables.
  */
 
@@ -81,7 +81,7 @@ const controls: TreeNode[] = [
   ])
 ]
 
-/** The Form starter: a form of this plugin, picked when an admin adds it. */
+/** The Form starter: a form of this module, picked when an admin adds it. */
 const form = {
   name: 'forms-form',
   label: t('starters.form.label'),
@@ -103,7 +103,7 @@ const form = {
               el('form-id', 'input', [], { type: literal('hidden'), name: literal('form'), value: bound(path('form', 'id')) }),
               el('form-language', 'input', [], { type: literal('hidden'), name: literal('language'), value: bound(path('page', 'language')) }),
               each('form-fields', path('form', 'fields'), 'field', formula('field.key ?? \'\''), controls),
-              // People leave it empty; what a bot fills in is dropped quietly (the plugin's `submitForm`).
+              // People leave it empty; what a bot fills in is dropped quietly (the module's `submitForm`).
               el('form-honeypot', 'div', [labelledField('form-website', t('starters.form.website'), el('form-website-control', 'input', [], { name: literal('website'), tabindex: literal(-1), autocomplete: literal('off') }))]),
               // When the form asks for it: its own text, which is kept with the submission.
               when('form-consent-if', not(call('isEmpty', path('form', 'consent'))), [
@@ -121,7 +121,7 @@ const form = {
                 failed: t('starters.form.outcomes.failed')
               })
               // The page it is on, for the inbox's "Sent from" (kept only when the page has an address on the site), and
-              // the answer to the plugin's proof-of-work challenge, which the browser works out before it sends (FO7).
+              // the answer to the module's proof-of-work challenge, which the browser works out before it sends (FO7).
             ], undefined, [on('submit', route('POST', '/submit', { form: true, challenge: true, body: { pageId: path('page', 'id') }, status: 'sent' }))])
           ])
         ])]
