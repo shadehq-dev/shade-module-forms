@@ -67,7 +67,7 @@ describe('sending a form', () => {
     await test.owner.delete(formsForms)
     await test.owner.delete(tables.events)
     await test.owner.delete(tables.contacts)
-    await test.owner.delete(tables.plugins)
+    await test.owner.delete(tables.modules)
     await refreshInstalledModuleSwitch(test.owner)
     await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
     await setModuleEnabled(admin(), 'forms', { enabled: true })

@@ -35,7 +35,7 @@ describe('the inbox', () => {
   beforeEach(async () => {
     await test.owner.delete(formsSubmissions)
     await test.owner.delete(formsForms)
-    await test.owner.delete(tables.plugins)
+    await test.owner.delete(tables.modules)
     await refreshInstalledModuleSwitch(test.owner)
     // Its notification email needs email set up before it can be switched on.
     await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
