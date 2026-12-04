@@ -102,7 +102,7 @@ describe('sending a form', () => {
     expect(chats).toHaveLength(1)
     const embed = JSON.parse(chats[0]!.body).embeds[0]
     // In the site's language, with the inbox's address for this form.
-    expect(embed).toMatchObject({ title: 'Een formulier is verstuurd: Contact', url: `https://admin.voorbeeld.test/plugins/forms/submissions?form=${form.id}` })
+    expect(embed).toMatchObject({ title: 'Een formulier is verstuurd: Contact', url: `https://admin.voorbeeld.test/modules/forms/submissions?form=${form.id}` })
     expect(embed.fields.map((field: { name: string }) => field.name)).toEqual(['Formulier', 'Verstuurd'])
     for (const answer of ['Ann de Vries', 'Ann@Example.org', 'e-bike']) expect(chats[0]!.body).not.toContain(answer)
   })

@@ -161,7 +161,7 @@ export async function unreadInbox(ctx: ServiceContext): Promise<ModuleInboxItems
         title: sender ?? (form || row.formId),
         ...(detail ? { detail } : {}),
         at: row.createdAt.toISOString(),
-        to: `/plugins/forms/submissions?form=${row.formId}`
+        to: `/modules/forms/submissions?form=${row.formId}`
       }
     })
   }

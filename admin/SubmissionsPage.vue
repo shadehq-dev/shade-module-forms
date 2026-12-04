@@ -4,7 +4,7 @@ import type { Answer, Submission, SubmissionForm } from '../shared/schema'
 import { submissionHistory } from './submission-history'
 
 /**
- * The forms module's inbox, at /plugins/forms/submissions: what visitors sent through the forms. Pick a form, read its
+ * The forms module's inbox, at /modules/forms/submissions: what visitors sent through the forms. Pick a form, read its
  * submissions (newest first, one column per field), download them as CSV, or delete one when someone asks. New
  * submissions are marked, can be shown alone, marked read or unread, and answered by email (the answer with purpose
  * `email`, else the first that is an address). Opening one shows it beside the list (a sheet on a phone) with every
