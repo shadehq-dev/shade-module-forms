@@ -35,7 +35,7 @@ describe('the MCP tools', () => {
     await test.owner.delete(formsSubmissions)
     await test.owner.delete(formsForms)
     await test.owner.delete(tables.auditLog)
-    await test.owner.delete(tables.plugins)
+    await test.owner.delete(tables.modules)
     await refreshInstalledModuleSwitch(test.owner)
     await updateEmailSettings(admin(), { driver: 'smtp', fromName: 'Zuid', fromAddress: 'site@voorbeeld.test', smtp: { host: 'smtp.voorbeeld.test', port: 587, secure: false, username: '' } })
     await setModuleEnabled(admin(), 'forms', { enabled: true })
