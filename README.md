@@ -11,7 +11,7 @@ moved them here. It uses SHADE only through `@shadestack/module-sdk`, and works 
 In the SHADE workspace (`shade-workspace`, with this repository at `plugins/forms`), SHADE's `.env` lists it:
 
 ```
-SHADE_DEV_PLUGINS=../plugins/forms
+SHADE_DEV_MODULES=../plugins/forms
 ```
 
 `pnpm dev` in the workspace then loads it as if it were installed. Switch it on under *Modules* in the admin.
@@ -75,7 +75,7 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
   `altcha`), `GET /challenge` (public, a new proof-of-work challenge each time, 60 a minute per IP) and
   `GET /published/:key` (public, a
   published form by its key in `?language=`, as a frontend draws it: SHADE's lead site starter; cached a minute; never
-  where submissions are emailed), the inbox's routes at `/api/plugins/forms/*` (`GET /unread-count` and `GET /inbox`
+  where submissions are emailed), the inbox's routes at `/api/packages/forms/*` (`GET /unread-count` and `GET /inbox`
   feed the admin's Inbox as the manifest's inbox source); the CSV route is `personal`: a
   signed-in session only, never a token.
 - `server/sources.ts`: the data source `forms.forms` (published forms with their fields, or one by `form`) and
@@ -121,6 +121,6 @@ pnpm package                                     # dist/forms-<version>.shade-pl
 pnpm exec shade-module sign dist/forms-<version>.shade-plugin.json --name <key name> --key <private key file>
 ```
 
-Anyone can build this module from its source and sign it with a key of their own; an instance trusts the keys its operator sets in `SHADE_TRUSTED_PLUGIN_KEYS`, or an admin approves the package.
+Anyone can build this module from its source and sign it with a key of their own; an instance trusts the keys its operator sets in `SHADE_TRUSTED_MODULE_KEYS`, or an admin approves the package.
 
 See *Writing a module* in the SHADE docs, and *Forms* for what it does.

@@ -14,7 +14,7 @@ import { submissionHistory } from './submission-history'
  */
 const READ = 'forms.submissions.read'
 const DELETE = 'forms.submissions.delete'
-const API = '/api/plugins/forms'
+const API = '/api/packages/forms'
 
 const { t, locale } = useI18n()
 const can = useCan()

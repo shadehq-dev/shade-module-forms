@@ -5,7 +5,7 @@
  */
 const { t } = useI18n()
 
-const { data, status, error, refresh } = await useFetch<{ count: number }>('/api/plugins/forms/unread-count', { default: () => ({ count: 0 }) })
+const { data, status, error, refresh } = await useFetch<{ count: number }>('/api/packages/forms/unread-count', { default: () => ({ count: 0 }) })
 </script>
 
 <template>

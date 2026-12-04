@@ -5,7 +5,7 @@ import { openSection, setUpEmail } from '@shadestack/e2e/helpers'
 /** Switched on: email must be set up first, as the notification needs it. */
 async function switchOn(request: APIRequestContext) {
   await setUpEmail(request)
-  expect((await request.put('/api/plugins/catalog/forms/enabled', { data: { enabled: true } })).ok()).toBe(true)
+  expect((await request.put('/api/packages/catalog/forms/enabled', { data: { enabled: true } })).ok()).toBe(true)
 }
 
 /** The answer to the module's proof-of-work challenge (FO7, ALTCHA), worked out as a browser does. */
@@ -37,13 +37,13 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
   const sent = await page.request.post('/api/v1/account/forms/submit', { data: { 'form': id, 'naam': 'Ann', 'e-mail': 'ann@example.test', 'elapsedMs': 9000, 'altcha': await solved(page.request) } })
   expect(sent.ok()).toBe(true)
 
-  const listed = page.waitForResponse(response => response.request().method() === 'GET' && new URL(response.url()).pathname === `/api/plugins/forms/forms/${id}/submissions`)
+  const listed = page.waitForResponse(response => response.request().method() === 'GET' && new URL(response.url()).pathname === `/api/packages/forms/forms/${id}/submissions`)
   await page.goto(`/plugins/forms/submissions?form=${id}`)
   expect((await listed).ok()).toBe(true)
   const row = page.getByRole('row', { name: /ann@example\.test/ })
   await expect(row).toContainText('Ann')
-  await expect(page.getByRole('link', { name: 'Download CSV' })).toHaveAttribute('href', `/api/plugins/forms/forms/${id}/submissions.csv`)
-  const csv = await (await page.request.get(`/api/plugins/forms/forms/${id}/submissions.csv`)).text()
+  await expect(page.getByRole('link', { name: 'Download CSV' })).toHaveAttribute('href', `/api/packages/forms/forms/${id}/submissions.csv`)
+  const csv = await (await page.request.get(`/api/packages/forms/forms/${id}/submissions.csv`)).text()
   expect(csv).toContain('Sent,Naam,E-mail')
 
   // New until read, counted in the sidebar (in Content) and in its one Inbox row, answered by email.
@@ -91,9 +91,9 @@ test('takes the CSV from a signed-in session only, never from a token (decision 
   expect(created.ok()).toBe(true)
   const { raw } = await created.json() as { raw: string }
   // Without the session cookie: a token alone, which every other session route of a module takes.
-  const byToken = await page.request.fetch(`/api/plugins/forms/forms/${id}/submissions.csv`, { headers: { authorization: `Bearer ${raw}`, cookie: '' } })
+  const byToken = await page.request.fetch(`/api/packages/forms/forms/${id}/submissions.csv`, { headers: { authorization: `Bearer ${raw}`, cookie: '' } })
   expect(byToken.status()).toBe(401)
-  expect((await page.request.get(`/api/plugins/forms/forms/${id}/submissions.csv`)).ok()).toBe(true)
+  expect((await page.request.get(`/api/packages/forms/forms/${id}/submissions.csv`)).ok()).toBe(true)
 })
 
 test('builds a form whose keys follow their labels until it is published, and then stay', async ({ page }) => {
