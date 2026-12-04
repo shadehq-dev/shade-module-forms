@@ -87,7 +87,7 @@ test('reads, downloads and deletes form submissions in the inbox', async ({ page
 test('takes the CSV from a signed-in session only, never from a token (decision 0010 point 14)', async ({ page }) => {
   await switchOn(page.request)
   const id = await publishedForm(page.request, `Export ${Date.now()}`)
-  const created = await page.request.post('/api/tokens', { data: { name: `csv ${Date.now()}`, kind: 'automation', actions: ['plugins.read'], expiresAt: new Date(Date.now() + 86_400_000).toISOString() } })
+  const created = await page.request.post('/api/tokens', { data: { name: `csv ${Date.now()}`, kind: 'automation', actions: ['packages.read'], expiresAt: new Date(Date.now() + 86_400_000).toISOString() } })
   expect(created.ok()).toBe(true)
   const { raw } = await created.json() as { raw: string }
   // Without the session cookie: a token alone, which every other session route of a module takes.
