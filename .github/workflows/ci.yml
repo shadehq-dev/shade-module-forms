@@ -56,7 +56,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: shadehq-dev/shade-workspace
-          ref: ci-green
           token: ${{ secrets.SHADE_WORKSPACE_TOKEN }}
 
       # The workspace's discord and project modules are private repositories that this token must not read: initialise
