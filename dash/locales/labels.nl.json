@@ -11,7 +11,7 @@
   "Country": "Land",
   "Date": "Datum",
   "Email address": "E-mailadres",
-  "Email addresses, separated by commas. Empty: submissions are only kept in the admin.": "E-mailadressen, gescheiden door komma's. Leeg: inzendingen worden alleen in het beheer bewaard.",
+  "Email addresses, separated by commas. Empty: submissions are only kept in the dash.": "E-mailadressen, gescheiden door komma's. Leeg: inzendingen worden alleen in de dash bewaard.",
   "Email submissions to": "Inzendingen e-mailen naar",
   "Empty: no checkbox. Otherwise visitors must tick it to send the form, and what they agreed to is kept with the submission.": "Leeg: geen vakje. Anders moeten bezoekers het aanvinken om het formulier te versturen, en wat ze goedkeurden wordt bij de inzending bewaard.",
   "Fields": "Velden",

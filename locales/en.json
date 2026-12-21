@@ -42,7 +42,7 @@
       "title": "New form submission",
       "description": "Sent to the addresses a form notifies.",
       "subject": "{form} via {siteName}",
-      "body": "A new submission of \"{form}\":\n\n{answers}\n\n—\nIt is also under Form submissions in your SHADE admin.",
+      "body": "A new submission of \"{form}\":\n\n{answers}\n\n—\nIt is also under Form submissions in your SHADE dash.",
       "samples": {
         "form": "Contact",
         "siteName": "Voorbeeld",
