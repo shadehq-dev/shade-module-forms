@@ -57,7 +57,7 @@ export const routes: ModuleRoute[] = [
     handler: ctx => countUnread(ctx)
   },
   {
-    // SHADE's Inbox lists these beside what else waits (the manifest's `admin.inbox`).
+    // SHADE's Inbox lists these beside what else waits (the manifest's `dash.inbox`).
     method: 'GET',
     path: '/inbox',
     doc: { summary: 'The newest submissions not opened yet, as SHADE\'s Inbox lists them' },

@@ -86,9 +86,9 @@ The browser tests need SHADE built first, Postgres and Redis, as for the other o
 - `server/mcp.ts`: the AI's tools (E3b), read and triage only: `forms_list`, `forms_submissions`, `forms_submission`
   (which form, when, read or not, which fields were filled in; the answers only while `aiAnswers` is on, each such read
   audited as `forms.ai.answers`, the setting read at every call) and `forms_mark_read`.
-- `admin/SubmissionsPage.vue` (the inbox, `/modules/forms/submissions`: the list and the opened submission with its
-  history, `admin/submission-history.ts`), `admin/UnreadWidget.vue` (the dashboard
-  widget), `admin/locales/`.
+- `dash/SubmissionsPage.vue` (the inbox, `/modules/forms/submissions`: the list and the opened submission with its
+  history, `dash/submission-history.ts`), `dash/UnreadWidget.vue` (the dashboard
+  widget), `dash/locales/`.
 
 ## The submission contract
 

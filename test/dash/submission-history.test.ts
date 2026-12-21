@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { submissionHistory } from '../../admin/submission-history.ts'
+import { submissionHistory } from '../../dash/submission-history.ts'
 
 const received = '2026-11-19T09:00:00.000Z'
 const notified = '2026-11-19T09:00:02.000Z'
