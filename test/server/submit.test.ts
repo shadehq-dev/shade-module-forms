@@ -54,7 +54,7 @@ describe('sending a form', () => {
     test = await testInstance([forms], {
       modulesDir,
       site: { siteName: 'Fietsenmaker Zuid' },
-      context: () => ({ adminUrl: 'https://admin.voorbeeld.test', mail: { send: async (message) => {
+      context: () => ({ dashUrl: 'https://admin.voorbeeld.test', mail: { send: async (message) => {
         mail.push(message)
       } } })
     })
