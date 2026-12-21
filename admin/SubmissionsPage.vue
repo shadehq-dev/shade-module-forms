@@ -216,7 +216,7 @@ const openedAt = computed(() => selected.value ? new Date(selected.value.created
 <template>
   <UDashboardPanel id="forms-submissions">
     <template #header>
-      <AdminTopBar :title="t('forms.submissions.title')">
+      <DashTopBar :title="t('forms.submissions.title')">
         <template #right>
           <UButton
             v-if="formId && submissions.total && can(DELETE)"
@@ -236,7 +236,7 @@ const openedAt = computed(() => selected.value ? new Date(selected.value.created
             external
           />
         </template>
-      </AdminTopBar>
+      </DashTopBar>
       <UDashboardToolbar>
         <USelect
           v-model="formId"
