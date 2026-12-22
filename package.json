@@ -12,7 +12,7 @@
     "type": "git",
     "url": "git+https://github.com/shadehq-dev/shade-plugin-forms.git"
   },
-  "description": "Forms: a SHADE plugin (forms editors build, sent from the site, kept in an inbox in the admin).",
+  "description": "Forms: a SHADE plugin (forms editors build, sent from the site, kept in an inbox in the dash).",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

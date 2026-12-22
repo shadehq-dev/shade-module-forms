@@ -12,7 +12,7 @@ export const FIELD_KINDS = ['text', 'textarea', 'email', 'phone', 'number', 'dat
 export const FieldKind = z.enum(FIELD_KINDS)
 export type FieldKind = z.infer<typeof FieldKind>
 
-/** The kinds' names in the form editor (English; Dutch in `admin/locales/labels.nl.json`). */
+/** The kinds' names in the form editor (English; Dutch in `dash/locales/labels.nl.json`). */
 export const KIND_LABELS: Record<FieldKind, string> = {
   text: 'Short text',
   textarea: 'Long text',

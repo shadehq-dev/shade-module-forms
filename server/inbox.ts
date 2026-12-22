@@ -141,7 +141,7 @@ function firstLine(answers: readonly Answer[]): string | undefined {
 }
 
 /**
- * The newest 20 submissions not opened yet, for SHADE's Inbox (the `admin.inbox` source): who sent each, or its form,
+ * The newest 20 submissions not opened yet, for SHADE's Inbox (the `dash.inbox` source): who sent each, or its form,
  * opening the form's submissions. Permission: reading forms.
  */
 export async function unreadInbox(ctx: ServiceContext): Promise<ModuleInboxItems> {

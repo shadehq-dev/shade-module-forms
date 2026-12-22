@@ -60,7 +60,7 @@ const SubmissionId = z.uuid().describe('A submission\'s id (from forms_submissio
 export const formsTools: ModuleMcpTool[] = [
   tool({
     name: 'forms_list',
-    description: 'The forms, with how many submissions each has and how many are not read yet. Use it to see what came in. Forms are built in the admin, not here.',
+    description: 'The forms, with how many submissions each has and how many are not read yet. Use it to see what came in. Forms are built in the dash, not here.',
     input: z.object({}),
     handler: async (ctx) => {
       assertCan(ctx.actor, READ)

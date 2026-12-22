@@ -42,7 +42,7 @@
       "title": "Nieuwe formulierinzending",
       "description": "Verstuurd naar de adressen die een formulier op de hoogte houdt.",
       "subject": "{form} via {siteName}",
-      "body": "Een nieuwe inzending van \"{form}\":\n\n{answers}\n\n—\nJe vindt hem ook onder Formulierinzendingen in je SHADE-beheer.",
+      "body": "Een nieuwe inzending van \"{form}\":\n\n{answers}\n\n—\nJe vindt hem ook onder Formulierinzendingen in je SHADE-dash.",
       "samples": {
         "form": "Contact",
         "siteName": "Voorbeeld",

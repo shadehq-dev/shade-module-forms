@@ -27,7 +27,7 @@ export default defineModule({
   name: 'forms',
   version: '0.1.0',
   shade: '^0.1.0-next.0',
-  description: 'Forms editors build, sent from the site, kept in an inbox in the admin.',
+  description: 'Forms editors build, sent from the site, kept in an inbox in the dash.',
   // What the module's own actor reads (decision 0011): its forms, to check what visitors send and show them on pages.
   uses: [`collections.${FORMS}.read`],
 
@@ -77,10 +77,10 @@ export default defineModule({
   // module is installed and on; a site on another frontend posts to the same route.
   contributes: { website: { starters: STARTERS } },
 
-  admin: {
-    locales: 'admin/locales',
+  dash: {
+    locales: 'dash/locales',
     pages: [
-      { path: '/modules/forms/submissions', name: 'forms-submissions', file: 'admin/SubmissionsPage.vue' }
+      { path: '/modules/forms/submissions', name: 'forms-submissions', file: 'dash/SubmissionsPage.vue' }
     ],
     sidebar: [
       { label: 'forms.sidebar', icon: 'i-lucide-inbox', to: '/modules/forms/submissions', requires: 'forms.submissions.read', badge: '/unread-count', section: 'content' }
@@ -90,7 +90,7 @@ export default defineModule({
       { id: 'submissions', label: 'forms.sidebar', icon: 'i-lucide-inbox', requires: 'forms.submissions.read', count: '/unread-count', items: '/inbox', to: '/modules/forms/submissions' }
     ],
     widgets: [
-      { id: 'unread', label: 'forms.widgets.unread', description: 'forms.widgets.unreadDescription', file: 'admin/UnreadWidget.vue', requires: 'forms.submissions.read', size: 'small', sizes: ['small'] }
+      { id: 'unread', label: 'forms.widgets.unread', description: 'forms.widgets.unreadDescription', file: 'dash/UnreadWidget.vue', requires: 'forms.submissions.read', size: 'small', sizes: ['small'] }
     ]
   },
 
